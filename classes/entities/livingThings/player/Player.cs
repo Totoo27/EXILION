@@ -42,6 +42,7 @@ public class Player : LivingThing
     public Hand rightHand { get; private set; } = new Hand(handHitboxSize);
     public Hand leftHand { get; private set; } = new Hand(handHitboxSize);
     private bool IsLeftNext = false;
+    public bool CanFillBottle = false;
 
     private float combatTimer = 0f;
     private const float combatCooldown = 3f; // Time in seconds before health regeneration can start after taking damage
@@ -191,10 +192,10 @@ public class Player : LivingThing
 
         // Hands
 
+        CanFillBottle = world != null && (world.IsInWater(position) || world.IsOxygenSupplied(position)) && rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id;
+
         if (itemTransitionTimer <= 0f && input.PrimaryActionPressed && !input.PrimaryActionCaptured)
         {
-            if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null
-                && TryFillBottle(world)) return;
 
             if (rightHand.hasItem)
             {
@@ -212,6 +213,18 @@ public class Player : LivingThing
                 leftHand.Attack();
                 IsLeftNext = false;
             }
+        }
+
+        if (input.InteractPressed)
+        {
+            Console.WriteLine("Interact Pressed");
+        }
+
+        if(itemTransitionTimer <= 0f && input.InteractPressed)
+        {
+            Console.WriteLine("Interact Detected");
+            if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null
+                && TryFillBottle(world)) return;
         }
 
         Vector2 direction = mousePosition - position;
@@ -491,9 +504,9 @@ public class Player : LivingThing
 
     private bool TryFillBottle(World.World world)
     {
-        Item? filledBottle = world.IsInWater(position)
-            ? ItemRegistry.AguaPurificada
-            : world.IsOxygenSupplied(position) ? ItemRegistry.OxigenoEmbotellado : null;
+
+        Item? filledBottle = world.IsInWater(position) ? ItemRegistry.AguaPurificada : world.IsOxygenSupplied(position) ? ItemRegistry.OxigenoEmbotellado : null;
+
         if (filledBottle == null || !inventory.HasItem(ItemRegistry.BotellaVacia, 1)) return false;
 
         inventory.RemoveItem(ItemRegistry.BotellaVacia, 1);

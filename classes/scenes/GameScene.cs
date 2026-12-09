@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework.Media;
 using Microsoft.Xna.Framework.Input;
 using EXILION.Entities.LivingThings;
 using EXILION.Entities.CatchableItems;
-using EXILION.Entities;
 using EXILION.Items;
 using EXILION.UI;
 using EXILION.World;
@@ -461,18 +460,23 @@ public class GameScene : Scene
                 MoveRight: input.IsKeyHeld(Keys.D),
                 Run: input.IsKeyHeld(Keys.LeftShift),
                 PrimaryActionPressed: input.IsLeftMousePressed(),
-                PrimaryActionCaptured: input.IsMouseCaptured);
+                PrimaryActionCaptured: input.IsMouseCaptured,
+                InteractPressed: input.IsKeyPressed(Keys.E)
+            );
+
             if (isOnline)
                 networkConnection?.SetInput(
-                    playerInput with { InteractPressed = input.IsKeyPressed(Keys.E) },
+                    playerInput,
                     new System.Numerics.Vector2(mouseWorldPosition.X, mouseWorldPosition.Y),
                     player.rightHand.HeldItem?.Id ?? -1,
                     placeBlock);
+
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
             if (isOnline)
                 localPredictedPosition = player.PredictPosition(localPredictedPosition, playerInput, deltaTime, world);
-            player.Update(mouseWorldPosition, playerInput, deltaTime, world,
-                allowMovement: !isOnline, simulateStats: !isOnline);
+
+            player.Update(mouseWorldPosition, playerInput, deltaTime, world, allowMovement: !isOnline, simulateStats: !isOnline);
 
             if (!isOnline)
             {
@@ -522,6 +526,9 @@ public class GameScene : Scene
                     }
                     else
                     {
+
+                        if(player.CanFillBottle) return;
+
                         bool touchedItem = gameLogic.TryPickupItems(player, catchableItems);
 
                         if (!touchedItem && world.IsNearCraftingTable(player.position))
@@ -679,19 +686,28 @@ public class GameScene : Scene
 
         Rectangle playerHitbox = player.GetHitbox();
 
-        bool nearItem = catchableItems.Any(item =>
+        CatchableItem nearItem = catchableItems.FirstOrDefault(item =>
             playerHitbox.Intersects(item.GetHitbox())
         );
 
+        interactionPrompt.SetSprite(nearItem != null ? nearItem.Stack.Item.Id : null);
+
         bool nearCraftingTable = world.IsNearCraftingTable(player.position);
+        bool canFillBottle = player.CanFillBottle;
+
+        if (canFillBottle)
+        {
+            if(world.IsInWater(player.position)) interactionPrompt.SetSprite(ItemRegistry.AguaPurificada.Id);
+            else interactionPrompt.SetSprite(ItemRegistry.OxigenoEmbotellado.Id);
+        }
+
         bool nearExit = world.IsNearExit(player.position);
 
-        interactionPrompt.Visible = nearItem || nearCraftingTable || nearExit;
+        interactionPrompt.Visible = nearItem != null || nearCraftingTable || nearExit || canFillBottle;
     }
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        float playerY = player != null ? player.position.Y : float.MaxValue;
 
         mapRenderer?.Draw(spriteBatch, world);
         mapRenderer?.DrawOxygenRanges(spriteBatch, world, pixel);
@@ -704,7 +720,6 @@ public class GameScene : Scene
                 entityRenderer.DrawDrop(spriteBatch, item, pixel, GameContext.showHitboxes);
             }
         }
-        
         
         // Player & objects
         mapRenderer?.DrawObjects(spriteBatch, world, false);
