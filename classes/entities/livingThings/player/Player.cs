@@ -187,44 +187,40 @@ public class Player : LivingThing
             runningMultiplier = 0.5f;
         }
 
-        if (allowMovement)
-            Move(delta, deltaTime, world, currentSpeed / speed);
+        if (allowMovement) Move(delta, deltaTime, world, currentSpeed / speed);
 
         // Hands
 
         CanFillBottle = world != null && (world.IsInWater(position) || world.IsOxygenSupplied(position)) && rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id;
 
-        if (itemTransitionTimer <= 0f && input.PrimaryActionPressed && !input.PrimaryActionCaptured)
+        if (itemTransitionTimer <= 0f)
         {
 
-            if (rightHand.hasItem)
+            if (input.InteractPressed)
             {
-                if (rightHand.DoAction(this)) return;
+                if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null && TryFillBottle(world)) return;
             }
 
-            // Hit with raw hand
-            if (rightHand.CanAttack && !leftHand.IsAttacking && !IsLeftNext)
+            if(input.PrimaryActionPressed && !input.PrimaryActionCaptured)
             {
-                rightHand.Attack();
-                IsLeftNext = true;
-            }
-            else if (leftHand.CanAttack && !rightHand.IsAttacking && IsLeftNext)
-            {
-                leftHand.Attack();
-                IsLeftNext = false;
-            }
-        }
+                if (rightHand.hasItem)
+                {
+                    if (rightHand.DoAction(this)) return;
+                }
 
-        if (input.InteractPressed)
-        {
-            Console.WriteLine("Interact Pressed");
-        }
-
-        if(itemTransitionTimer <= 0f && input.InteractPressed)
-        {
-            Console.WriteLine("Interact Detected");
-            if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null
-                && TryFillBottle(world)) return;
+                // Hit with raw hand
+                if (rightHand.CanAttack && !leftHand.IsAttacking && !IsLeftNext)
+                {
+                    rightHand.Attack();
+                    IsLeftNext = true;
+                }
+                else if (leftHand.CanAttack && !rightHand.IsAttacking && IsLeftNext)
+                {
+                    leftHand.Attack();
+                    IsLeftNext = false;
+                }
+            }
+            
         }
 
         Vector2 direction = mousePosition - position;

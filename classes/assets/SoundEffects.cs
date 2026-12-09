@@ -24,6 +24,7 @@ public sealed class SoundEffects
     public SoundEffect chop { get; private set; }
     public SoundEffect mine { get; private set; }
     public SoundEffect brokenBush { get; private set; }
+    public SoundEffect denied { get; private set; }
 
     // Consume effects
     public SoundEffect drink { get; private set; }
@@ -59,6 +60,7 @@ public sealed class SoundEffects
         chop = content.Load<SoundEffect>("SFX/damage/chop");
         mine = content.Load<SoundEffect>("SFX/damage/mine");
         brokenBush = content.Load<SoundEffect>("SFX/damage/brokenBush");
+        denied = content.Load<SoundEffect>("SFX/damage/denied");
         MainLoader.addCompletedTask();
 
         // Consume effects

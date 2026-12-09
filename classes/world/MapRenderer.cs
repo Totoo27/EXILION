@@ -59,6 +59,8 @@ public class MapRenderer
 
     public void PlayObjectHitAnimation(WorldObjectId id) => _hitFeedback.Play(id);
 
+    public void PlayObjectDeniedHitAnimation(WorldObjectId id) => _hitFeedback.PlayDenied(id);
+
     public void Draw(SpriteBatch spriteBatch, World world)
     {
         foreach (var chunk in world.LoadedChunks)
@@ -136,6 +138,24 @@ public class MapRenderer
             );
 
             spriteBatch.Draw(texture, destination, source, Color.White);
+            scale = _hitFeedback.GetScale(obj.Id);
+
+            if (_hitFeedback.IsDeniedPlaying(obj.Id))
+            {
+                Texture2D sprite = Assets.Sprites.Denied;
+                float opacity = _hitFeedback.GetDeniedOpacity(obj.Id);
+                spriteBatch.Draw(
+                    sprite,
+                    new Vector2(center.X - scale*sprite.Width/2, center.Y - scale*sprite.Height/2),
+                    null,
+                    Color.White * opacity,
+                    0f,
+                    Vector2.Zero,
+                    scale,
+                    SpriteEffects.None,
+                    0f
+                );
+            }
         }
     }
 

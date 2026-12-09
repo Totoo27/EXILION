@@ -22,7 +22,7 @@ public class World
     public int RenderDistanceChunks { get; set; } = 2;
     public WorldObjectStateStore ObjectStates { get; } = new();
     public event Action<WorldObject> ObjectDestroyed;
-    public event Action<WorldObjectId, ObjectType> ObjectDamaged;
+    public event Action<WorldObjectId, ObjectType, bool> ObjectDamaged;
 
     public World(int seed, int tileSize)
     {
@@ -335,14 +335,12 @@ public class World
                 if (!registerHit(obj.Id)) continue;
 
                 bool isAllowedTool = heldItem != null && obj.Definition.CanBeBrokenBy(heldItem);
-                bool isAllowed = heldItem == null ? obj.Definition.HandCanBreak : isAllowedTool;
-                if (obj.ApplyDamage(isAllowed ? damage : 1, allowDrops: isAllowed))
-                    ObjectDamaged?.Invoke(obj.Id, obj.Type);
+                bool isAllowed = heldItem is not Tool ? obj.Definition.HandCanBreak : isAllowedTool;
+                if (obj.ApplyDamage(isAllowed ? damage : 1, allowDrops: isAllowed)) ObjectDamaged?.Invoke(obj.Id, obj.Type, isAllowed);
             }
         }
     }
 
-    // Busca el tile que hay debajo de este punto y comprueba si se puede caminar por él.
     private bool IsTileWalkable(float pixelX, float pixelY, bool allowShallowWater = false)
     {
         int tileX = (int)MathF.Floor(pixelX / TileSize);

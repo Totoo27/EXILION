@@ -82,6 +82,12 @@
 /processorParam:Quality=Best
 /build:SFX/damage/chop.wav;SFX/damage/chop
 
+#begin SFX/damage/denied.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:SFX/damage/denied.wav
+
 #begin SFX/damage/GritoDesgarrador.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -747,6 +753,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Sprites/UI/HUD/craftingMenu.png;Sprites/UI/HUD/craftingMenu
+
+#begin Sprites/UI/HUD/denied.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Sprites/UI/HUD/denied.png
 
 #begin Sprites/UI/HUD/healthMeter.png
 /importer:TextureImporter

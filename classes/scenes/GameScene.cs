@@ -183,10 +183,17 @@ public class GameScene : Scene
         }
     }
 
-    private void OnWorldObjectDamaged(WorldObjectId id, ObjectType type)
+    private void OnWorldObjectDamaged(WorldObjectId id, ObjectType type, bool isAllowed)
     {
-        ObjectAudio.PlayHit(type);
-        mapRenderer?.PlayObjectHitAnimation(id);
+        if (isAllowed)
+        {
+            ObjectAudio.PlayHit(type);
+            mapRenderer?.PlayObjectHitAnimation(id);
+            return;
+        }
+        
+        mapRenderer?.PlayObjectDeniedHitAnimation(id);
+        ObjectAudio.PlayDenied();
     }
 
     private void dropCreatureItems(Creature creature)

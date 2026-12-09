@@ -16,4 +16,9 @@ public static class ObjectAudio
 
         if (sound != null) SFX.Play(sound);
     }
+
+    public static void PlayDenied()
+    {
+        SFX.Play(Assets.SoundEffects?.denied);
+    }
 }
