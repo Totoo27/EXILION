@@ -1,15 +1,12 @@
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.Saving;
-using System;
 
 namespace EXILION.Entities.CatchableItems;
 
 public class CatchableItem : Entity
 {
-    private const int HitboxSize = 28; // más chico que el del jugador (40)
-
-    private readonly EXILION.Logic.CatchableItemState state;
+    private readonly Logic.CatchableItemState state;
     private Vector2 networkTargetPosition;
     private Vector2 networkVisualPosition;
     private bool hasNetworkTarget;

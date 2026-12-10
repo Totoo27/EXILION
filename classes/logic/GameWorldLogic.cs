@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using EXILION.Entities;
 using EXILION.Entities.CatchableItems;
 using EXILION.Entities.LivingThings;
 using EXILION.Items;
-using EXILION.World;
-
-#nullable enable
 
 namespace EXILION.Logic;
 

@@ -21,11 +21,6 @@ public class Sprite
         this.baseScale = scale;
     }
 
-    public void SetScaleMultiplier(float multiplier)
-    {
-        scale = baseScale * multiplier;
-    }
-
     public void Update(float angle, Vector2 position)
     {
         this.position = position;

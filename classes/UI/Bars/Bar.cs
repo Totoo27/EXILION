@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
-using EXILION.Entities.LivingThings;
 using System;
 
 namespace EXILION.UI.Bar;

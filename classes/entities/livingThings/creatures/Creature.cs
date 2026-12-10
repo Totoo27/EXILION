@@ -1,6 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using System;
-using System.Collections.Generic;
 using EXILION.Items;
 using EXILION.Saving;
 using EXILION.Logic;
@@ -9,7 +7,6 @@ namespace EXILION.Entities.LivingThings;
 
 public sealed class Creature : LivingThing
 {
-    #nullable enable
 
     private const float DespawnAfterFarSeconds = 30f;
     private const float DespawnDistanceInChunks = 3f;

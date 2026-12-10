@@ -1,6 +1,5 @@
 namespace EXILION.Logic;
 
-/// <summary>Authoritative day/night clock state without UI or audio dependencies.</summary>
 public sealed class GameClock
 {
     public const int DayLengthSeconds = 200;

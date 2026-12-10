@@ -1,6 +1,4 @@
-﻿using EXILION.Network;
-using System;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 
 namespace EXILION.Network;
 

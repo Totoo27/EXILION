@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework;
 
 namespace EXILION.Client;
 
-/// <summary>Presentation-only pulse for a dropped item.</summary>
 public sealed class CatchableItemPulse
 {
     private const float PulseSpeed = 1.5f;

@@ -1,4 +1,3 @@
-using System;
 using EXILION.World;
 
 namespace EXILION.Items;

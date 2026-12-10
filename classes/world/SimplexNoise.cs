@@ -1,6 +1,3 @@
-
-using System;
-
 public static class SimplexNoise
 {
     private static readonly int[] Perm = new int[512];

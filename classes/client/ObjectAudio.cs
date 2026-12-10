@@ -2,7 +2,7 @@ using EXILION.World;
 
 namespace EXILION.Client;
 
-/// <summary>Maps world object IDs to client-only hit effects.</summary>
+
 public static class ObjectAudio
 {
     public static void PlayHit(ObjectType type)

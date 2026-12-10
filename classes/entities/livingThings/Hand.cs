@@ -1,16 +1,12 @@
-using System;
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.World;
 using EXILION.Logic;
-using System.Collections.Generic;
 
 namespace EXILION.Entities.LivingThings;
 
-
 public class Hand
 {
-    #nullable enable
     private enum HandState
     {
         Idle,
@@ -82,19 +78,6 @@ public class Hand
     public bool hasConsumable => itemInHand != null && itemInHand is Consumable;
     public Item? HeldItem => itemInHand;
     public int AttackDamage => itemInHand is Tool tool ? Math.Max(1, (int)MathF.Ceiling(tool.Damage)) : (int)DefaultDamage;
-
-    public Rectangle Hitbox
-    {
-        get
-        {
-            return new Rectangle(
-                (int)(Position.X - HitboxSize / 2f),
-                (int)(Position.Y - HitboxSize / 2f),
-                HitboxSize,
-                HitboxSize
-            );
-        }
-    }
 
     public Hand(int hitboxSize)
     {

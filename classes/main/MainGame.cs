@@ -1,9 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using EXILION.Entities.LivingThings;
 using EXILION.Scenes;
-using System;
 
 namespace EXILION;
 

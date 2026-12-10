@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace EXILION.World;
 
 public class Chunk

@@ -1,16 +1,14 @@
-using System;
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.Entities.CatchableItems;
 using EXILION.Saving;
-using EXILION.World;
 using EXILION.Logic;
 
 namespace EXILION.Entities.LivingThings;
 
 public class Player : LivingThing
 {
-    #nullable enable
+    
     public const int maxStat = 100;
     private int maxOxygen = 100;
     private float runningMultiplier = 1f;
@@ -533,11 +531,6 @@ public class Player : LivingThing
         }
 
         return CraftResult.Success;
-    }
-
-    public bool CanCraft(Recipe recipe, bool atCraftingTable = false)
-    {
-        return EvaluateCraft(recipe, atCraftingTable) == CraftResult.Success;
     }
 
     public CraftResult TryCraft(Recipe recipe, bool atCraftingTable = false)

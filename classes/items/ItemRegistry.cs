@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using EXILION.World;
+﻿using EXILION.World;
 
 namespace EXILION.Items;
 

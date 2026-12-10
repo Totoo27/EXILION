@@ -2,15 +2,14 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using EXILION.Entities.CatchableItems;
 using EXILION.Entities.LivingThings;
-using System.Collections.Generic;
 using EXILION.Network;
+using System.Collections.Generic;
 using System;
 
 namespace EXILION.Client;
 
 #nullable enable
 
-/// <summary>MonoGame presentation adapter for entity simulation state.</summary>
 public sealed class EntityRenderer
 {
     private readonly Texture2D _playerTexture;

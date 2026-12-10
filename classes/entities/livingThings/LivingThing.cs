@@ -1,12 +1,9 @@
-using System;
 using Microsoft.Xna.Framework;
-using EXILION.World;
 using EXILION.Logic;
 
 namespace EXILION.Entities.LivingThings;
 public abstract class LivingThing : Entity
 {
-    #nullable enable
     
     public int maxHealth { get; private set; }
     public int health { get; protected set; }

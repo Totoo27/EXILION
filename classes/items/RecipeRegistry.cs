@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace EXILION.Items;
 
 public static class RecipeRegistry

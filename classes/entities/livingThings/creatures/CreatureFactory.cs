@@ -1,14 +1,11 @@
 using Microsoft.Xna.Framework;
-using System.Collections.Generic;
 using EXILION.Items;
-using System;
 using EXILION.Saving;
 
 namespace EXILION.Entities.LivingThings;
 
 public static class CreatureFactory
 {
-    #nullable enable
 
     public static Creature CreateCreature(CreatureType type, Vector2 position, Point hitboxSize, Guid? networkId = null)
     {
