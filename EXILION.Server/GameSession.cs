@@ -140,7 +140,7 @@ internal sealed class GameSession
             catchableItems.Where(item => !item.Picked)
                 .Select(item => new CatchableItemSnapshot(item.NetworkId, item.Stack.Item.Id, item.Stack.Quantity,
                     item.position.X, item.position.Y)).ToArray(),
-            worldHitEvents.Select(hit => new WorldObjectHitEvent(hit.EventId, hit.ObjectId, hit.Type)).ToArray(),
+            worldHitEvents.Select(hit => new WorldObjectHitEvent(hit.EventId, hit.ObjectId, hit.Type, hit.IsAllowed)).ToArray(),
             clock.RemainingSeconds,
             clock.DayCount,
             clock.IsNight
@@ -352,8 +352,7 @@ internal sealed class GameSession
         }
     }
 
-    private void RecordWorldObjectHit(WorldObjectId objectId, ObjectType type)
-        => worldHitEvents.Add(new PendingWorldHit(++nextWorldHitEventId, tick, objectId, type));
+    private void RecordWorldObjectHit(WorldObjectId objectId, ObjectType type, bool isAllowed) => worldHitEvents.Add(new PendingWorldHit(++nextWorldHitEventId, tick, objectId, type, isAllowed));
 
     private void DropWorldObjectItems(WorldObject worldObject)
     {
@@ -398,5 +397,5 @@ internal sealed class GameSession
         public bool IsDead { get; set; }
     }
 
-    private sealed record PendingWorldHit(int EventId, int Tick, WorldObjectId ObjectId, ObjectType Type);
+    private sealed record PendingWorldHit(int EventId, int Tick, WorldObjectId ObjectId, ObjectType Type, bool IsAllowed);
 }

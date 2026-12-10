@@ -19,7 +19,7 @@ namespace EXILION.Network;
 public static class NetworkProtocol
 {
     public const uint Magic = 0x4E4C5845; // "EXLN" in little endian
-    public const byte Version = 7;
+    public const byte Version = 8;
     public const int DefaultPort = 27860;
     public const int MaxPlayerNameLength = 20;
     public const int MaxPlayerNameBytes = 64;

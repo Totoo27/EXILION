@@ -57,4 +57,4 @@ public sealed record CreatureSnapshot(Guid CreatureId, float X, float Y, float R
 
 public sealed record CatchableItemSnapshot(Guid ItemId, int ItemTypeId, int Quantity, float X, float Y);
 
-public sealed record WorldObjectHitEvent(int EventId, WorldObjectId ObjectId, ObjectType Type);
+public sealed record WorldObjectHitEvent(int EventId, WorldObjectId ObjectId, ObjectType Type, bool IsAllowed);

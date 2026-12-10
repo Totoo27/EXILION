@@ -369,8 +369,14 @@ public class GameScene : Scene
                 {
                     if (!seenWorldHitEvents.Add(hitEvent.EventId)) continue;
                     worldHitEventOrder.Enqueue(hitEvent.EventId);
-                    while (worldHitEventOrder.Count > 2048)
-                        seenWorldHitEvents.Remove(worldHitEventOrder.Dequeue());
+                    while (worldHitEventOrder.Count > 2048) seenWorldHitEvents.Remove(worldHitEventOrder.Dequeue());
+                    
+                    if (!hitEvent.IsAllowed)
+                    {
+                        mapRenderer?.PlayObjectDeniedHitAnimation(hitEvent.ObjectId);
+                        ObjectAudio.PlayDenied();
+                        continue;
+                    }
                     ObjectAudio.PlayHit(hitEvent.Type);
                     mapRenderer?.PlayObjectHitAnimation(hitEvent.ObjectId);
                 }
