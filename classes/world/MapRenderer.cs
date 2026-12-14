@@ -91,7 +91,7 @@ public class MapRenderer
         foreach (var chunk in world.LoadedChunks)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
             if (ObjectVisuals.Get(obj.Type).AbovePlayer != drawAbove) continue;
             _visibleObjects.Add(obj);
         }
@@ -194,7 +194,7 @@ public class MapRenderer
         foreach (var chunk in world.LoadedChunks)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
 
             float radius = obj.Definition.CollisionRadius * _tileSize;
             if (radius <= 0f) continue;

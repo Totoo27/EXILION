@@ -32,7 +32,7 @@ public class InteractionPrompt
         if (!Visible) return;
 
         int width = (int)(70 * scale);
-        int height = (int)(34 * scale);
+        int height = (int)(45 * scale);
         int border = Math.Max(1, (int)(2 * scale));
 
         int x = targetHitbox.Center.X - width / 2;

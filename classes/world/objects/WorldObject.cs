@@ -7,12 +7,11 @@ public class WorldObject
 
     public WorldObjectId Id { get; }
     public ObjectType Type { get; }
-    public float TileX { get; } // Su posición horizontal en el mapa; puede quedar entre dos tiles.
+    public float TileX { get; }
     public float TileY { get; }
     public ObjectDefinition Definition => ObjectProperties.Get(Type);
     public int? CurrentHealth { get; private set; }
     public bool IsDestroyed { get; private set; }
-    public bool IsCollected { get; private set; }
     internal WorldObject(WorldObjectId id, ObjectType type, float tileX, float tileY,
         WorldObjectState savedState, System.Action<WorldObjectState> saveState, System.Action<WorldObject> onDestroyed = null)
     {
@@ -24,7 +23,6 @@ public class WorldObject
         _onDestroyed = onDestroyed;
         CurrentHealth = savedState?.CurrentHealth ?? Definition.MaxHealth;
         IsDestroyed = savedState?.IsDestroyed ?? false;
-        IsCollected = savedState?.IsCollected ?? false;
     }
 
     public bool ApplyDamage(int damage, bool allowDrops = true)
@@ -57,6 +55,6 @@ public class WorldObject
 
    private void SaveState()
     {
-        _saveState(new WorldObjectState(Id, CurrentHealth, IsDestroyed, IsCollected, Type));
+        _saveState(new WorldObjectState(Id, CurrentHealth, IsDestroyed, Type));
     }
 }

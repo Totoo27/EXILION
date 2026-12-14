@@ -413,6 +413,7 @@ public class GameScene : Scene
             if (HUD.inventoryUI.expanded)
             {
                 HUD.inventoryUI.Close();
+                if(HUD.craftingUI.AtCraftingTable) HUD.CloseCraftingTable();
             } else
             {
                 pausePanel.enabled = !pausePanel.enabled;
@@ -517,9 +518,11 @@ public class GameScene : Scene
             }
 
             // Cierre automático de la mesa si el jugador se aleja
-            if (HUD.craftingUI.AtCraftingTable && !world.IsNearCraftingTable(player.position))
+            if (HUD.craftingUI.AtCraftingTable)
             {
-                HUD.CloseCraftingTable();
+                if(!world.IsNearInteractableObject(player.position)) HUD.CloseCraftingTable();
+                else
+                if(!(world.GetNearInteractableObject(player.position).Interaction == ObjectInteraction.CraftingTable)) HUD.CloseCraftingTable();
             }
             UpdateInteractionPrompt();
 
@@ -531,24 +534,34 @@ public class GameScene : Scene
                 }
                 else
                 {
-                    if (world.IsNearExit(player.position))
+
+                    var obj = world.GetNearInteractableObject(player.position);
+
+                    if (obj != null)
                     {
-                        victoryPanel.Enabled = true;
-                        Music.musicStop -= changeMusic;
-                        Music.Play(Assets.Songs.MenuMusic);
+                        
+                        switch(obj.Interaction)
+                        {
+                            case ObjectInteraction.CraftingTable:
+                                HUD.OpenCraftingTable();
+                                break;
+
+                            case ObjectInteraction.Exit:
+                                victoryPanel.Enabled = true;
+                                Music.musicStop -= changeMusic;
+                                Music.Play(Assets.Songs.MenuMusic);
+                                break;
+
+                            default:
+                                break;
+                        }
                     }
                     else
                     {
-
                         if(player.CanFillBottle) return;
-
-                        bool touchedItem = gameLogic.TryPickupItems(player, catchableItems);
-
-                        if (!touchedItem && world.IsNearCraftingTable(player.position))
-                        {
-                            HUD.OpenCraftingTable();
-                        }
+                        gameLogic.TryPickupItems(player, catchableItems);
                     }
+
                 }
             }
         
@@ -703,10 +716,11 @@ public class GameScene : Scene
             playerHitbox.Intersects(item.GetHitbox())
         );
 
-        interactionPrompt.SetSprite(nearItem != null ? nearItem.Stack.Item.Id : null);
+        // Interaction Privileges: Catch item > fill bottle > interact object
 
-        bool nearCraftingTable = world.IsNearCraftingTable(player.position);
-        bool canFillBottle = player.CanFillBottle;
+        interactionPrompt.SetSprite(nearItem != null ? nearItem.Stack.Item.Id : null);
+        
+        bool canFillBottle = player.CanFillBottle;  
 
         if (canFillBottle)
         {
@@ -714,9 +728,11 @@ public class GameScene : Scene
             else interactionPrompt.SetSprite(ItemRegistry.OxigenoEmbotellado.Id);
         }
 
-        bool nearExit = world.IsNearExit(player.position);
+        ObjectDefinition objectDefinition = world.GetNearInteractableObject(player.position);
+        bool nearInteractable = objectDefinition != null;
+        if(nearInteractable) interactionPrompt.SetSprite(ItemRegistry.GetByObjectType(objectDefinition.Type)?.Id);
 
-        interactionPrompt.Visible = nearItem != null || nearCraftingTable || nearExit || canFillBottle;
+        interactionPrompt.Visible = nearItem != null || nearInteractable || canFillBottle;
     }
 
     public override void Draw(SpriteBatch spriteBatch)

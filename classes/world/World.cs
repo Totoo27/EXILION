@@ -109,7 +109,7 @@ public class World
         int tileY = chunkY * Chunk.Size + localY;
         foreach (var existing in chunk.Objects)
         {
-            if (!existing.IsDestroyed && !existing.IsCollected
+            if (!existing.IsDestroyed
                 && (int)MathF.Floor(existing.TileX) == tileX
                 && (int)MathF.Floor(existing.TileY) == tileY)
                 return;
@@ -120,7 +120,7 @@ public class World
         var spawn = _objectGenerator.TryGenerateAt(chunk, localX, localY, spawnIndex, random);
         if (spawn == null) return;
 
-        var state = new WorldObjectState(spawn.Value.Id, ObjectProperties.Get(spawn.Value.Type).MaxHealth, false, false, spawn.Value.Type);
+        var state = new WorldObjectState(spawn.Value.Id, ObjectProperties.Get(spawn.Value.Type).MaxHealth, false, spawn.Value.Type);
         ObjectStates.Record(state);
         chunk.Objects.Add(new WorldObject(spawn.Value.Id, spawn.Value.Type,
             spawn.Value.TileX, spawn.Value.TileY, state, ObjectStates.Record,
@@ -158,7 +158,7 @@ public class World
 
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
             if ((int)MathF.Floor(obj.TileX) == tileX && (int)MathF.Floor(obj.TileY) == tileY)
                 return true;
         }
@@ -210,7 +210,7 @@ public class World
 
         // Reserve SpawnIndex -1 for player placed blocks so generated IDs and world seed stay unchanged.
         var id = new WorldObjectId(_generator.Seed, tileX, tileY, -1);
-        var state = new WorldObjectState(id, ObjectProperties.Get(item.objectType).MaxHealth, false, false, item.objectType);
+        var state = new WorldObjectState(id, ObjectProperties.Get(item.objectType).MaxHealth, false, item.objectType);
         ObjectStates.Record(state);
         chunk.Objects.Add(new WorldObject(id, item.objectType, tileX + 0.5f, tileY + 0.5f,
             state, ObjectStates.Record, obj => ObjectDestroyed?.Invoke(obj)));
@@ -221,7 +221,7 @@ public class World
         foreach (var chunk in _loadedChunks.Values)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
             float radius = obj.Definition.OxygenRadiusTiles * TileSize;
             if (radius <= 0f) continue;
             float dx = obj.TileX * TileSize - worldPosition.X;
@@ -230,36 +230,26 @@ public class World
         }
         return false;
     }
-    public bool IsNearCraftingTable(Vector2 worldPosition)
+
+    public ObjectDefinition? GetNearInteractableObject(Vector2 worldPosition)
     {
         foreach (var chunk in _loadedChunks.Values)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
-            if (!obj.Definition.IsCraftingTable) continue;
+            if (obj.IsDestroyed) continue;
+            if (!obj.Definition.Interactable) continue;
 
             float radius = obj.Definition.InteractionRadiusTiles * TileSize;
             float dx = obj.TileX * TileSize - worldPosition.X;
             float dy = obj.TileY * TileSize - worldPosition.Y;
-            if (dx * dx + dy * dy <= radius * radius) return true;
+            if (dx * dx + dy * dy <= radius * radius) return obj.Definition;
         }
-        return false;
+        return null;
     }
 
-    public bool IsNearExit(Vector2 worldPosition)
+    public bool IsNearInteractableObject(Vector2 worldPosition)
     {
-        foreach (var chunk in _loadedChunks.Values)
-        foreach (var obj in chunk.Objects)
-        {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
-            if (!obj.Definition.IsExit) continue;
-
-            float radius = obj.Definition.InteractionRadiusTiles * TileSize;
-            float dx = obj.TileX * TileSize - worldPosition.X;
-            float dy = obj.TileY * TileSize - worldPosition.Y;
-            if (dx * dx + dy * dy <= radius * radius) return true;
-        }
-        return false;
+        return GetNearInteractableObject(worldPosition) != null;
     }
 
     public bool IsInWater(Vector2 worldPosition)
@@ -438,8 +428,7 @@ public class World
             var obj = new WorldObject(spawn.Id, spawn.Type, spawn.TileX, spawn.TileY,
                 savedState, ObjectStates.Record, obj => ObjectDestroyed?.Invoke(obj));
 
-            if (!obj.IsDestroyed && !obj.IsCollected)
-                chunk.Objects.Add(obj);
+            if (!obj.IsDestroyed) chunk.Objects.Add(obj);
         }
 
         foreach (var state in ObjectStates.CaptureSnapshot())
