@@ -18,7 +18,13 @@ public class MapRenderer
 
     private readonly Texture2D _tileset;
     private readonly Texture2D _objectsTexture;
+    private readonly HashSet<TileType> _fixedOrientationTiles = new()
+    {
+        TileType.DeepWater,
+        TileType.Water
+    };
     private readonly int _tileSize;
+    private readonly int _worldSeed;
     private readonly Dictionary<TileType, Rectangle> _sourceRects;
     private readonly Rectangle defaultRectangle = new(0, 0, ObjectSourceSize, ObjectSourceSize);
     private readonly List<WorldObject> _visibleObjects = new();
@@ -26,11 +32,12 @@ public class MapRenderer
     private float _waterFrameTimer;
     private int _waterFrame;
 
-    public MapRenderer(Texture2D tileset, Texture2D objectsTexture, int tileSize)
+    public MapRenderer(Texture2D tileset, Texture2D objectsTexture, int tileSize, int worldSeed)
     {
         _tileset = tileset;
         _objectsTexture = objectsTexture;
         _tileSize = tileSize;
+        _worldSeed = worldSeed;
 
         _sourceRects = new Dictionary<TileType, Rectangle>
         {
@@ -71,17 +78,75 @@ public class MapRenderer
             for (int lx = 0; lx < Chunk.Size; lx++)
             for (int ly = 0; ly < Chunk.Size; ly++)
             {
+                int tileX = baseX + lx;
+                int tileY = baseY + ly;
+
                 var destination = new Rectangle(
-                    (baseX + lx) * _tileSize, (baseY + ly) * _tileSize, _tileSize, _tileSize);
+                    tileX * _tileSize,
+                    tileY * _tileSize,
+                    _tileSize,
+                    _tileSize
+                );
+
                 TileType type = chunk.Tiles[lx, ly].Type;
+
                 Rectangle source = type switch
                 {
-                    TileType.Water => new Rectangle(WaterSourceX, _waterFrame * TileSourceSize, TileSourceSize, TileSourceSize),
-                    TileType.DeepWater => new Rectangle(DeepWaterSourceX, _waterFrame * TileSourceSize, TileSourceSize, TileSourceSize),
+                    TileType.Water => new Rectangle(
+                        WaterSourceX,
+                        _waterFrame * TileSourceSize,
+                        TileSourceSize,
+                        TileSourceSize),
+
+                    TileType.DeepWater => new Rectangle(
+                        DeepWaterSourceX,
+                        _waterFrame * TileSourceSize,
+                        TileSourceSize,
+                        TileSourceSize),
+
                     _ => _sourceRects[type]
                 };
-                spriteBatch.Draw(_tileset, destination, source, Color.White);
+
+                if (type == TileType.Water || type == TileType.DeepWater)
+                {
+                    // El agua conserva su animación original.
+                    spriteBatch.Draw(_tileset, destination, source, Color.White);
+                }
+                else
+                {
+                    SpriteEffects effects = GetTileVariation(tileX, tileY, type);
+
+                    spriteBatch.Draw(
+                        _tileset,
+                        destination,
+                        source,
+                        Color.White,
+                        0f,
+                        Vector2.Zero,
+                        effects,
+                        0f
+                    );
+                }
             }
+        }
+    }
+
+    private SpriteEffects GetTileVariation(int tileX, int tileY, TileType type)
+    {
+        if (_fixedOrientationTiles.Contains(type)) return SpriteEffects.None;
+
+        unchecked
+        {
+            uint hash = (uint)_worldSeed;
+
+            hash ^= (uint)tileX * 374761393u;
+            hash ^= (uint)tileY * 668265263u;
+            hash ^= (uint)type * 2246822519u;
+
+            hash = (hash ^ (hash >> 13)) * 1274126177u;
+            hash ^= hash >> 16;
+
+            return (SpriteEffects)(hash & 3);
         }
     }
 

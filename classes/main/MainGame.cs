@@ -69,6 +69,7 @@ public class MainGame : Game, IDisplaySettings, IGameData
         }
 
         camera.Update(gameTime);
+
         sceneManager.Update(gameTime);
         Music.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 

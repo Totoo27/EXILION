@@ -162,7 +162,7 @@ public class GameScene : Scene
         }
 
         world.UpdateAroundPosition(player.position);
-        mapRenderer = new MapRenderer(Assets.Sprites.Tileset, Assets.Sprites.Objects, tileSize);
+        mapRenderer = new MapRenderer(Assets.Sprites.Tileset, Assets.Sprites.Objects, tileSize, Seed);
 
         isLoaded = true;
     }
@@ -449,6 +449,8 @@ public class GameScene : Scene
             {
                 Matrix inverseCamera = Matrix.Invert(camera.GetViewMatrix());
                 mouseWorldPosition = Vector2.Transform(mouseWorldPosition, inverseCamera);
+                
+                camera.UpdateHealthZoom(player.health, player.maxHealth, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             if (!isOnline) UpdateDiurnalCycle(gameTime);
