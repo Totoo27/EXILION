@@ -242,6 +242,17 @@ public class InventoryUI
 
             spriteBatch.Draw(slotTexture, slotRect, slotColor);
 
+            if(row == 0) 
+            {
+                string hotkeyText = (col + 1).ToString();
+                Vector2 textPosition = new Vector2(
+                    slotRect.X + 8,
+                    slotRect.Y + 6
+                );
+
+                spriteBatch.DrawString(font, hotkeyText, textPosition, Color.White * 0.75f);
+            }
+
             if (slotIndex == draggedSlotIndex) continue;
 
             ItemStack stack = inventory.GetSlot(slotIndex);
@@ -298,7 +309,7 @@ public class InventoryUI
     private Rectangle GetArmorSlotRect(Layout layout)
     {
         return new Rectangle(
-            layout.StartX - layout.SlotSize - layout.Padding,
+            layout.Padding,
             layout.HotbarY,
             layout.SlotSize,
             layout.SlotSize);
