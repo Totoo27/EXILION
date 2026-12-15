@@ -130,17 +130,7 @@ public class World
         Console.WriteLine("Player position: " + worldPosition);
     }
 
-    public bool IsWalkable(Vector2 worldPosition, float radius = 0f)
-        => IsWalkable(worldPosition, radius, false);
-
-    public bool IsWalkable(Vector2 worldPosition, float radius, bool allowShallowWater)
-    {
-        // Revisamos las cuatro esquinas para que el jugador no quede medio metido en el agua.
-        if (!IsTileWalkable(worldPosition.X - radius, worldPosition.Y - radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X + radius, worldPosition.Y - radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X - radius, worldPosition.Y + radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X + radius, worldPosition.Y + radius, allowShallowWater)) return false;
-
+    public bool IsWalkable(Vector2 worldPosition, float radius = 0f) {
         return !IntersectsBlockingObject(worldPosition, radius);
     }
 
@@ -166,21 +156,34 @@ public class World
         return false;
     }
 
-    public bool IsInShallowWater(Vector2 worldPosition, float radius, bool alreadySwimming)
+    public TileDefinition? GetMovementTerrain(Vector2 worldPosition, float radius)
     {
-        int waterSamples = 0;
         const int samplesPerAxis = 3;
+
+        Dictionary<TileType?, int> tileCounts = new();
+
         for (int x = 0; x < samplesPerAxis; x++)
-        for (int y = 0; y < samplesPerAxis; y++)
         {
-            float sampleX = worldPosition.X - radius + 2f * radius * x / (samplesPerAxis - 1);
-            float sampleY = worldPosition.Y - radius + 2f * radius * y / (samplesPerAxis - 1);
-            if (GetTileTypeAt(sampleX, sampleY) == TileType.Water) waterSamples++;
+            for (int y = 0; y < samplesPerAxis; y++)
+            {
+                float sampleX = worldPosition.X - radius
+                    + 2f * radius * x / (samplesPerAxis - 1);
+
+                float sampleY = worldPosition.Y - radius
+                    + 2f * radius * y / (samplesPerAxis - 1);
+
+                TileType? tileType = GetTileTypeAt(sampleX, sampleY);
+
+                if (tileType == null) continue;
+                if (!tileCounts.TryAdd(tileType, 1)) tileCounts[tileType]++;
+            }
         }
 
-        return alreadySwimming
-            ? waterSamples > 0
-            : waterSamples / 9f >= PlayerMovementSettings.ShallowWaterEnterCoverage;
+        if (!tileCounts.Any()) return null;
+
+        TileType? dominantTile = tileCounts.OrderByDescending(pair => pair.Value).First().Key;
+
+        return TileProperties.TileDefinitions[dominantTile];
     }
 
     public bool TryPlaceBlock(Vector2 worldPosition, Vector2 playerPosition, float playerRadius, Structure item)
@@ -326,26 +329,6 @@ public class World
                 if (obj.ApplyDamage(isAllowed ? damage : 1, allowDrops: isAllowed)) ObjectDamaged?.Invoke(obj.Id, obj.Type, isAllowed);
             }
         }
-    }
-
-    private bool IsTileWalkable(float pixelX, float pixelY, bool allowShallowWater = false)
-    {
-        int tileX = (int)MathF.Floor(pixelX / TileSize);
-        int tileY = (int)MathF.Floor(pixelY / TileSize);
-
-        int chunkX = (int)MathF.Floor((float)tileX / Chunk.Size);
-        int chunkY = (int)MathF.Floor((float)tileY / Chunk.Size);
-
-        int localX = tileX - chunkX * Chunk.Size;
-        int localY = tileY - chunkY * Chunk.Size;
-
-        if (_loadedChunks.TryGetValue((chunkX, chunkY), out var chunk))
-        {
-            TileType type = chunk.Tiles[localX, localY].Type;
-            return TileProperties.IsWalkable(type) || (allowShallowWater && type == TileType.Water);
-        }
-
-        return true;
     }
 
     private TileType? GetTileTypeAt(float pixelX, float pixelY)

@@ -250,7 +250,7 @@ public class InventoryUI
                     slotRect.Y + 6
                 );
 
-                spriteBatch.DrawString(font, hotkeyText, textPosition, Color.White * 0.75f);
+                spriteBatch.DrawString(font, hotkeyText, textPosition, Color.White * 0.7f);
             }
 
             if (slotIndex == draggedSlotIndex) continue;
