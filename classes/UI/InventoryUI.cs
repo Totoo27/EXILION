@@ -114,9 +114,15 @@ public class InventoryUI
             {
                 draggedSlotIndex = -2;
             }
-            else if (slotIndex >= 0 && inventory.GetSlot(slotIndex) != null)
+            else if (slotIndex >= 0)
             {
-                draggedSlotIndex = slotIndex;
+                if(slotIndex != SelectedSlotIndex && slotIndex < Columns)
+                {
+                    SelectedSlotIndex = slotIndex;
+                    UpdateHandItem();
+                }
+
+                if (inventory.GetSlot(slotIndex) != null) draggedSlotIndex = slotIndex;
             }
         }
 
@@ -173,22 +179,19 @@ public class InventoryUI
             draggedSlotIndex = -1;
         }
 
-        if (expanded && input.IsLeftMousePressed())
+        if (input.IsLeftMousePressed())
         {
             Layout layout = GetLayout();
             Rectangle craftingButtonRect = GetCraftingButtonRect(layout);
 
             if (craftingButtonRect.Contains(mousePosition))
             {
+                Open();
                 craftingUI.Toggle();
-                
             }
         }
 
-        if(expanded== false && craftingUI.visible==true)
-                {
-                    craftingUI.Toggle();
-                }
+        if(!expanded && craftingUI.visible) craftingUI.Close();
         
     }
 
@@ -198,6 +201,7 @@ public class InventoryUI
 
         DrawRow(spriteBatch, row: 0, layout);
         DrawArmorSlot(spriteBatch, layout);
+        DrawCraftingButton(spriteBatch, layout);
 
         if (expanded)
         {
@@ -206,7 +210,6 @@ public class InventoryUI
                 DrawRow(spriteBatch, row, layout);
 
             }
-            DrawCraftingButton(spriteBatch, layout);
         }
 
         if (draggedSlotIndex != -1)
@@ -387,14 +390,14 @@ public class InventoryUI
 
     private Rectangle GetCraftingButtonRect(Layout layout)
     {
-        Rectangle anchor = GetSlotRect(Rows - 1, Columns, layout);
+        Rectangle anchor = GetSlotRect(0, -1, layout);
 
         return new Rectangle(
             anchor.X,
             anchor.Y,
-            gameContext.ScaleX(craftingMenuTexture.Width),
-            gameContext.ScaleY(craftingMenuTexture.Height)
-        );
+            SlotSize,
+            SlotSize
+            );
     }
 
     private void DrawCraftingButton(SpriteBatch spriteBatch, Layout layout)

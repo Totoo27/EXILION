@@ -432,6 +432,11 @@ public class GameScene : Scene
         {
             blockPlacementMode = !blockPlacementMode;
         }
+        if (input.IsKeyPressed(Keys.C))
+        {
+            HUD.inventoryUI.Open();
+            HUD.craftingUI.Toggle();
+        }
 
         if (pausePanel.enabled)
         {
