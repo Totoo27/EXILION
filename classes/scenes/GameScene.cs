@@ -290,7 +290,8 @@ public class GameScene : Scene
             new CatchableItem(
                 new ItemStack(ItemRegistry.GeneradorO2, 1),
                 new Vector2(0, 0),
-                DropHitboxSize()
+                DropHitboxSize(),
+                inmortal: true
             )
 
         );
@@ -455,7 +456,7 @@ public class GameScene : Scene
                 Matrix inverseCamera = Matrix.Invert(camera.GetViewMatrix());
                 mouseWorldPosition = Vector2.Transform(mouseWorldPosition, inverseCamera);
                 
-                camera.UpdateHealthZoom(player.health, player.maxHealth, (float)gameTime.ElapsedGameTime.TotalSeconds);
+                camera.UpdateHealthBased(player.health, player.maxHealth, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             if (!isOnline) UpdateDiurnalCycle(gameTime);

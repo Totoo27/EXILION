@@ -5,10 +5,13 @@ namespace EXILION.Client;
 
 public sealed class ObjectHitFeedback
 {
+    private const float DestroyDuration = 0.3f;
     private const float Duration = 0.25f;
 
     private readonly Dictionary<WorldObjectId, float> _remaining = new();
     private readonly Dictionary<WorldObjectId, float> _deniedRemaining = new();
+    private readonly Dictionary<WorldObjectId, float> _destroyRemaining = new();
+    private readonly HashSet<WorldObjectId> _destroyPlayed = new();
 
     public void Play(WorldObjectId id)
     {
@@ -21,10 +24,19 @@ public sealed class ObjectHitFeedback
         _deniedRemaining[id] = Duration;
     }
 
+    public void PlayDestroy(WorldObjectId id)
+    {
+        if (!_destroyPlayed.Add(id))
+            return;
+
+        _destroyRemaining[id] = DestroyDuration;
+    }
+
     public void Update(float elapsedSeconds)
     {
         UpdateDictionary(_remaining, elapsedSeconds);
         UpdateDictionary(_deniedRemaining, elapsedSeconds);
+        UpdateDictionary(_destroyRemaining, elapsedSeconds);
     }
 
     private void UpdateDictionary(
@@ -68,4 +80,32 @@ public sealed class ObjectHitFeedback
     {
         return _deniedRemaining.ContainsKey(id);
     }
+
+    public bool IsDestroyPlaying(WorldObjectId id)
+    {
+        return _destroyRemaining.ContainsKey(id);
+    }
+
+    public float GetDestroyScale(WorldObjectId id)
+    {
+        if (!_destroyRemaining.TryGetValue(id, out float remaining))
+            return 1f;
+
+        float progress = 1f - remaining / DestroyDuration;
+        float eased = progress * progress * (3f - 2f * progress);
+
+        return 1f - 0.5f * eased;
+    }
+
+    public float GetDestroyOpacity(WorldObjectId id)
+    {
+        if (!_destroyRemaining.TryGetValue(id, out float remaining))
+            return 1f;
+
+        float progress = 1f - remaining / DestroyDuration;
+        float eased = progress * progress * (3f - 2f * progress);
+
+        return 1f - eased;
+    }
+
 }

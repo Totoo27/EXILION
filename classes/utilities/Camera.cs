@@ -40,25 +40,38 @@ public class Camera
         }
     }
 
-    public void UpdateHealthZoom(float currentHealth, float maxHealth, float deltaTime)
+    public void UpdateHealthBased(float currentHealth, float maxHealth, float deltaTime)
     {
         if (maxHealth <= 0f)
             return;
 
+        float targetZoom;
         float healthPercentage = MathHelper.Clamp(
             currentHealth / maxHealth,
             0f,
             1f);
 
-        float targetZoom = MathHelper.Lerp(
+        float healthShakeActivationThreshold = 0.3f;
+        if (healthPercentage <= healthShakeActivationThreshold)
+        {
+            // Control zoom
+            targetZoom = MathHelper.Lerp(
             MaxZoom,
             MinZoom,
             healthPercentage);
 
+            // Control shake
+            float shakeIntensity = MathHelper.Lerp(1f, 2f, (healthShakeActivationThreshold - healthPercentage) / healthShakeActivationThreshold);
+            Shake(shakeIntensity, 0.1f);
+        } else
+        {
+            targetZoom = MinZoom;
+        }
+
         Zoom += (targetZoom - Zoom) * MathHelper.Clamp(
-            ZoomTransitionSpeed * deltaTime,
-            0f,
-            1f);
+                ZoomTransitionSpeed * deltaTime,
+                0f,
+                1f);
     }
 
     public void Follow(Vector2 targetWorldPosition)

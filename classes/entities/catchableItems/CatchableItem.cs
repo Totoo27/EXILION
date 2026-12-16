@@ -15,10 +15,10 @@ public class CatchableItem : Entity
     public ItemStack Stack => state.Stack;
     public bool Picked => state.Picked;
 
-    public CatchableItem(ItemStack stack, Vector2 position, Point hitboxSize, Guid? networkId = null)
+    public CatchableItem(ItemStack stack, Vector2 position, Point hitboxSize, Guid? networkId = null, bool inmortal = false)
         : base(position, hitboxSize)
     {
-        state = new EXILION.Logic.CatchableItemState(stack);
+        state = new EXILION.Logic.CatchableItemState(stack, inmortal);
         NetworkId = networkId ?? Guid.NewGuid();
         networkVisualPosition = position;
 
@@ -46,7 +46,6 @@ public class CatchableItem : Entity
     {
         state.Update(deltaTime);
         if (Picked) return;
-
     }
 
     public CatchableItemSaveData GetSaveData()

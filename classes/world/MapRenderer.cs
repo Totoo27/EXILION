@@ -156,7 +156,8 @@ public class MapRenderer
         foreach (var chunk in world.LoadedChunks)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed) continue;
+            if (obj.IsDestroyed && !_hitFeedback.IsDestroyPlaying(obj.Id)) _hitFeedback.PlayDestroy(obj.Id);
+            if (obj.IsDestroyed && !_hitFeedback.IsDestroyPlaying(obj.Id)) continue;
             if (ObjectVisuals.Get(obj.Type).AbovePlayer != drawAbove) continue;
             _visibleObjects.Add(obj);
         }
@@ -194,7 +195,14 @@ public class MapRenderer
             Vector2 center = ObjectCenter(obj);
             float width = visual.DrawWidthTiles * _tileSize;
             float height = width * source.Value.Height / source.Value.Width;
-            float scale = _hitFeedback.GetScale(obj.Id);
+            float scale = _hitFeedback.IsDestroyPlaying(obj.Id)
+                        ? _hitFeedback.GetDestroyScale(obj.Id)
+                        : _hitFeedback.GetScale(obj.Id);
+
+            float opacity = _hitFeedback.IsDestroyPlaying(obj.Id)
+                            ? _hitFeedback.GetDestroyOpacity(obj.Id)
+                            : 1f;
+
             var destination = new Rectangle(
                 (int)(center.X - width * scale / 2f),
                 (int)(center.Y - height * scale / 2f),
@@ -202,18 +210,18 @@ public class MapRenderer
                 (int)(height * scale)
             );
 
-            spriteBatch.Draw(texture, destination, source, Color.White);
+            spriteBatch.Draw(texture, destination, source, Color.White * opacity);
             scale = _hitFeedback.GetScale(obj.Id);
 
             if (_hitFeedback.IsDeniedPlaying(obj.Id))
             {
                 Texture2D sprite = Assets.Sprites.Denied;
-                float opacity = _hitFeedback.GetDeniedOpacity(obj.Id);
+                float deniedOpacity = _hitFeedback.GetDeniedOpacity(obj.Id);
                 spriteBatch.Draw(
                     sprite,
                     new Vector2(center.X - scale*sprite.Width/2, center.Y - scale*sprite.Height/2),
                     null,
-                    Color.White * opacity,
+                    Color.White * deniedOpacity,
                     0f,
                     Vector2.Zero,
                     scale,

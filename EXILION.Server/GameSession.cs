@@ -92,7 +92,7 @@ internal sealed class GameSession
         if (saveData.IsNewWorld && catchableItems.Count == 0)
         {
             catchableItems.Add(new CatchableItem(new ItemStack(ItemRegistry.GeneradorO2, 1),
-                Vector2.Zero, new Microsoft.Xna.Framework.Point(28, 28)));
+                Vector2.Zero, new Microsoft.Xna.Framework.Point(28, 28), inmortal: true));
         }
 
         spawnGenerator = new CreatureSpawnGenerator(world);
