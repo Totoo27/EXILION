@@ -73,13 +73,13 @@ public static class ObjectProperties
             HandCanBreak = false,
             BreakableByItems = new[] { ItemRegistry.PicoDePiedra, ItemRegistry.PicoDeHierro, ItemRegistry.PicoDeTitanio },
             Drops = new[] { new ObjectDrop(ItemRegistry.CraftingTable, 1) },
-            IsCraftingTable = true, InteractionRadiusTiles = 1.5f}
+            Interaction = ObjectInteraction.CraftingTable, InteractionRadiusTiles = 1.5f}
         },
 
         { ObjectType.SpaceShip, new ObjectDefinition {
             Type = ObjectType.SpaceShip, BlocksMovement = true, CollisionRadius = 1.2f, MaxHealth = 999,
             HandCanBreak = false,
-            IsExit = true, InteractionRadiusTiles = 2f }},
+            Interaction = ObjectInteraction.Exit, InteractionRadiusTiles = 2f }},
 
         { ObjectType.WoodenFloor, new ObjectDefinition {
             Type = ObjectType.WoodenFloor, BlocksMovement = false, CollisionRadius = 0.35f, MaxHealth = 50,
@@ -109,8 +109,8 @@ public static class ObjectProperties
     };
 
     // Estas chances indican qué tan seguido aparece cada objeto en cada tipo de terreno.
-    private static readonly (ObjectType Type, float Chance)[] ForestRules = { (ObjectType.Tree, 0.22f), (ObjectType.Bush, 0.04f), (ObjectType.FruitBush, 0.008f)  };
-    private static readonly (ObjectType Type, float Chance)[] GrassRules  = { (ObjectType.Tree, 0.02f), (ObjectType.Bush, 0.01f), (ObjectType.FruitBush, 0.015f), (ObjectType.Rock, 0.01f) };
+    private static readonly (ObjectType Type, float Chance)[] ForestRules = { (ObjectType.Tree, 0.16f), (ObjectType.Bush, 0.04f), (ObjectType.FruitBush, 0.008f)  };
+    private static readonly (ObjectType Type, float Chance)[] GrassRules  = { (ObjectType.Tree, 0.08f), (ObjectType.Bush, 0.008f), (ObjectType.FruitBush, 0.015f), (ObjectType.Rock, 0.01f) };
     private static readonly (ObjectType Type, float Chance)[] SandRules   = { (ObjectType.Rock, 0.015f), (ObjectType.Sandstone, 0.025f) };
     private static readonly (ObjectType Type, float Chance)[] RockRules   = { (ObjectType.Rock, 0.06f), (ObjectType.Iron, 0.03f), (ObjectType.Titanium, 0.015f), (ObjectType.Thorium, 0.005f) };
     private static readonly (ObjectType Type, float Chance)[] SnowRules   = { (ObjectType.Rock, 0.03f), (ObjectType.Titanium, 0.02f), (ObjectType.Thorium, 0.009f) };

@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
-using EXILION.Entities.LivingThings;
 using System;
 
 namespace EXILION.UI.Bar;
@@ -12,15 +11,6 @@ public class LinearBar : Bar
     private Rectangle positionRectangle;
     private Rectangle sourceRectangle;
     private bool vertical;
-
-    public LinearBar(Texture2D background, Texture2D progress, Texture2D setoff, Rectangle rectangle, Rectangle positionRectangle, bool vertical, int maxValue, Vector2 textPosition)
-    : base(background, progress, setoff, rectangle, maxValue, textPosition)
-    {
-        this.positionRectangle = positionRectangle;
-        fillRectangle = new Rectangle(positionRectangle.X, positionRectangle.Y, positionRectangle.Width, positionRectangle.Height);
-        this.vertical = vertical;
-        setValue(maxValue);
-    }
 
     public LinearBar(Texture2D background, Texture2D progress, Rectangle rectangle, Rectangle positionRectangle, bool vertical,  int maxValue, Vector2 textPosition)
     : base(background, progress, null, rectangle, maxValue, textPosition)

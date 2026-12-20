@@ -2,12 +2,6 @@ using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
 using System.Text.Json;
 using System.IO.Compression;
 using EXILION.Saving;
@@ -15,11 +9,10 @@ using EXILION.Logic;
 
 namespace EXILION.Network;
 
-/// <summary>Wire-format constants shared by the client and dedicated server.</summary>
 public static class NetworkProtocol
 {
     public const uint Magic = 0x4E4C5845; // "EXLN" in little endian
-    public const byte Version = 7;
+    public const byte Version = 8;
     public const int DefaultPort = 27860;
     public const int MaxPlayerNameLength = 20;
     public const int MaxPlayerNameBytes = 64;
@@ -33,21 +26,6 @@ public static class NetworkProtocol
 
     public enum UdpMessage : byte { Discover = 1, DiscoveryResponse = 2, ClientHello = 3, Heartbeat = 4, ConnectionConfirmed = 5, PlayerInput = 6, WorldSnapshot = 7, DropItemRequest = 8, RespawnRequest = 9, DisconnectRequest = 10 }
     public enum TcpMessage : byte { Connect = 1, Accepted = 2, Rejected = 3 }
-}
-
-public enum UdpMessage : byte
-{
-    Discover = 1,
-    DiscoveryResponse = 2,
-    ClientHello = 3,
-    Heartbeat = 4,
-    ConnectionConfirmed = 5,
-
-    PlayerInput = 6,
-    WorldSnapshot = 7,
-    DropItemRequest = 8,
-    RespawnRequest = 9,
-    DisconnectRequest = 10
 }
 
 public sealed record DiscoveredServer(IPEndPoint Endpoint, string WorldId, string WorldName);

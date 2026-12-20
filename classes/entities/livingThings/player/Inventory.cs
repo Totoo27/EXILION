@@ -1,13 +1,10 @@
-using System.Collections.Generic;
 using EXILION.Items;
 using EXILION.Saving;
-using System;
 
 namespace EXILION.Entities.LivingThings;
 
 public class Inventory
 {
-    #nullable enable
     public const int DefaultStacksAmount = 24;
 
     public event Action? UpdateInventoryUI;

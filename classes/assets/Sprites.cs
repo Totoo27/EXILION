@@ -53,6 +53,7 @@ public sealed class Sprites
     public Texture2D watchProgress { get; private set; }
     public Texture2D watchSetOff { get; private set; }
     public Texture2D craftingMenu { get; private set; }
+    public Texture2D Denied { get; private set; }
 
     // Items
     public Texture2D Piedra { get; private set; }
@@ -123,6 +124,7 @@ public sealed class Sprites
         hungerAdvice = content.Load<Texture2D>("Sprites/UI/HUD/hungerAdviceIcon");
         thirstAdvice = content.Load<Texture2D>("Sprites/UI/HUD/waterAdviceIcon");
         oxygenAdvice = content.Load<Texture2D>("Sprites/UI/HUD/oxygenAdviceIcon");
+        Denied = content.Load<Texture2D>("Sprites/UI/HUD/denied");
         MainLoader.addCompletedTask();
 
         // Bars

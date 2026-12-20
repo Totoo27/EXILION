@@ -1,9 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using EXILION.Entities.LivingThings;
 using EXILION.Scenes;
-using System;
 
 namespace EXILION;
 
@@ -71,6 +69,7 @@ public class MainGame : Game, IDisplaySettings, IGameData
         }
 
         camera.Update(gameTime);
+
         sceneManager.Update(gameTime);
         Music.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 

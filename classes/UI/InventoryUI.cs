@@ -114,9 +114,15 @@ public class InventoryUI
             {
                 draggedSlotIndex = -2;
             }
-            else if (slotIndex >= 0 && inventory.GetSlot(slotIndex) != null)
+            else if (slotIndex >= 0)
             {
-                draggedSlotIndex = slotIndex;
+                if(slotIndex != SelectedSlotIndex && slotIndex < Columns)
+                {
+                    SelectedSlotIndex = slotIndex;
+                    UpdateHandItem();
+                }
+
+                if (inventory.GetSlot(slotIndex) != null) draggedSlotIndex = slotIndex;
             }
         }
 
@@ -173,22 +179,19 @@ public class InventoryUI
             draggedSlotIndex = -1;
         }
 
-        if (expanded && input.IsLeftMousePressed())
+        if (input.IsLeftMousePressed())
         {
             Layout layout = GetLayout();
             Rectangle craftingButtonRect = GetCraftingButtonRect(layout);
 
             if (craftingButtonRect.Contains(mousePosition))
             {
+                Open();
                 craftingUI.Toggle();
-                
             }
         }
 
-        if(expanded== false && craftingUI.visible==true)
-                {
-                    craftingUI.Toggle();
-                }
+        if(!expanded && craftingUI.visible) craftingUI.Close();
         
     }
 
@@ -198,6 +201,7 @@ public class InventoryUI
 
         DrawRow(spriteBatch, row: 0, layout);
         DrawArmorSlot(spriteBatch, layout);
+        DrawCraftingButton(spriteBatch, layout);
 
         if (expanded)
         {
@@ -206,7 +210,6 @@ public class InventoryUI
                 DrawRow(spriteBatch, row, layout);
 
             }
-            DrawCraftingButton(spriteBatch, layout);
         }
 
         if (draggedSlotIndex != -1)
@@ -247,8 +250,8 @@ public class InventoryUI
             ItemStack stack = inventory.GetSlot(slotIndex);
             if (stack == null) continue;
 
-                Texture2D? icon = ItemVisuals.GetIcon(stack.Item);
-                if (icon != null) spriteBatch.Draw(icon, slotRect, ItemVisuals.GetIconSource(stack.Item.Id), Color.White);
+            Texture2D? icon = ItemVisuals.GetIcon(stack.Item);
+            if (icon != null) spriteBatch.Draw(icon, slotRect, ItemVisuals.GetIconSource(stack.Item.Id), Color.White);
 
             if (stack.Quantity > 1)
             {
@@ -260,6 +263,22 @@ public class InventoryUI
                 );
 
                 spriteBatch.DrawString(font, quantityText, textPosition, Color.White);
+            }
+        }
+
+        for (int col = 0; col < Columns; col++)
+        {
+            Rectangle slotRect = GetSlotRect(row, col, layout);
+            
+            if (row == 0)
+            {
+                string hotkeyText = (col + 1).ToString();
+                Vector2 textPosition = new Vector2(
+                    slotRect.X + 8,
+                    slotRect.Y + 6
+                );
+
+                spriteBatch.DrawString(font, hotkeyText, textPosition, Color.White * 0.7f);
             }
         }
     }
@@ -298,7 +317,7 @@ public class InventoryUI
     private Rectangle GetArmorSlotRect(Layout layout)
     {
         return new Rectangle(
-            layout.StartX - layout.SlotSize - layout.Padding,
+            layout.Padding,
             layout.HotbarY,
             layout.SlotSize,
             layout.SlotSize);
@@ -376,14 +395,14 @@ public class InventoryUI
 
     private Rectangle GetCraftingButtonRect(Layout layout)
     {
-        Rectangle anchor = GetSlotRect(Rows - 1, Columns, layout);
+        Rectangle anchor = GetSlotRect(0, -1, layout);
 
         return new Rectangle(
             anchor.X,
             anchor.Y,
-            gameContext.ScaleX(craftingMenuTexture.Width),
-            gameContext.ScaleY(craftingMenuTexture.Height)
-        );
+            SlotSize,
+            SlotSize
+            );
     }
 
     private void DrawCraftingButton(SpriteBatch spriteBatch, Layout layout)

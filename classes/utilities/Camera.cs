@@ -6,8 +6,11 @@ namespace EXILION;
 
 public class Camera
 {
+    private const float MinZoom = 1f;
+    private const float MaxZoom = 1.2f;
+    private const float ZoomTransitionSpeed = 2f;
     public Vector2 Position { get; set; }
-    public float Zoom { get; set; } = 1f;
+    public float Zoom { get; set; } = MinZoom;
 
     private float shakeTime;
     private float shakeIntensity;
@@ -35,6 +38,40 @@ public class Camera
         {
             shakeTime -= deltaTime;
         }
+    }
+
+    public void UpdateHealthBased(float currentHealth, float maxHealth, float deltaTime)
+    {
+        if (maxHealth <= 0f)
+            return;
+
+        float targetZoom;
+        float healthPercentage = MathHelper.Clamp(
+            currentHealth / maxHealth,
+            0f,
+            1f);
+
+        float healthShakeActivationThreshold = 0.3f;
+        if (healthPercentage <= healthShakeActivationThreshold)
+        {
+            // Control zoom
+            targetZoom = MathHelper.Lerp(
+            MaxZoom,
+            MinZoom,
+            healthPercentage);
+
+            // Control shake
+            float shakeIntensity = MathHelper.Lerp(1f, 2f, (healthShakeActivationThreshold - healthPercentage) / healthShakeActivationThreshold);
+            Shake(shakeIntensity, 0.1f);
+        } else
+        {
+            targetZoom = MinZoom;
+        }
+
+        Zoom += (targetZoom - Zoom) * MathHelper.Clamp(
+                ZoomTransitionSpeed * deltaTime,
+                0f,
+                1f);
     }
 
     public void Follow(Vector2 targetWorldPosition)

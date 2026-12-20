@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using EXILION.Entities.LivingThings;
 
 namespace EXILION.Saving;

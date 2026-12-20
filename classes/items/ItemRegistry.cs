@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using EXILION.World;
+﻿using EXILION.World;
 
 namespace EXILION.Items;
 
@@ -105,7 +104,7 @@ public static class ItemRegistry
     public static readonly Tool HachaDeHierro = new Tool(
         id: 14,
         name: "Iron Axe",
-        attackSpeed: 3.2f,
+        attackSpeed: 3f,
         damage: 10f,
         hitboxWidth: 20f,
         hitboxHeight: 60f
@@ -123,7 +122,7 @@ public static class ItemRegistry
     public static readonly Tool HachaDeTitanio = new Tool(
         id: 16,
         name: "Titanium Axe",
-        attackSpeed: 3.2f,
+        attackSpeed: 3f,
         damage: 15f,
         hitboxWidth: 20f,
         hitboxHeight: 60f

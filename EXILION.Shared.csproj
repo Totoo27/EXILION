@@ -19,6 +19,7 @@
     <Compile Include="classes/logic/GameWorldLogic.cs" />
     <Compile Include="classes/logic/PlayerInput.cs" />
     <Compile Include="classes/world/TileType.cs" />
+    <Compile Include="classes/world/TileDefinition.cs" />
     <Compile Include="classes/world/objects/ObjectDefinition.cs" />
     <Compile Include="classes/world/objects/ObjectProperties.cs" />
     <Compile Include="classes/world/objects/ObjectType.cs" />

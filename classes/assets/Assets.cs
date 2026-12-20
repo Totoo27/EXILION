@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using System;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Audio;
 using EXILION.Scenes;
@@ -21,12 +20,11 @@ public static class Assets
         Sprites = new();
         SoundEffects = new();
 
-        Console.WriteLine("Cargando fonts.");
         await Fonts.Load(content);
 
         try
         {
-            Console.WriteLine("Cargando Canciones.");
+
             await Songs.Load(content);
         }
         catch (NoAudioHardwareException)
@@ -37,7 +35,7 @@ public static class Assets
         
         try
         {
-            Console.WriteLine("Cargando Efectos de Sonido.");
+
             await SoundEffects.Load(content);
         }
         catch (NoAudioHardwareException)
@@ -46,9 +44,7 @@ public static class Assets
             MainLoader.forceCompleteTask();
         }
         
-        Console.WriteLine("Cargando Sprites.");
         await Sprites.Load(content);
-        Console.WriteLine("Sprites cargados.");
 
     }
 }

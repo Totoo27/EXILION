@@ -1,16 +1,12 @@
-using System;
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.World;
 using EXILION.Logic;
-using System.Collections.Generic;
 
 namespace EXILION.Entities.LivingThings;
 
-
 public class Hand
 {
-    #nullable enable
     private enum HandState
     {
         Idle,
@@ -20,7 +16,7 @@ public class Hand
 
     public event Action<Item?>? UpdateHandsOffset;
     public event Action<float>? ToolAttack;
-    public event Action<GameAudioCue>? SoundRequested;
+    public event Action<GameAudioCue, float>? SoundRequested;
     private Item? itemInHand;
     public Vector2 ItemPosition { get; private set; }
     public float ItemAngle { get; private set; }
@@ -82,19 +78,6 @@ public class Hand
     public bool hasConsumable => itemInHand != null && itemInHand is Consumable;
     public Item? HeldItem => itemInHand;
     public int AttackDamage => itemInHand is Tool tool ? Math.Max(1, (int)MathF.Ceiling(tool.Damage)) : (int)DefaultDamage;
-
-    public Rectangle Hitbox
-    {
-        get
-        {
-            return new Rectangle(
-                (int)(Position.X - HitboxSize / 2f),
-                (int)(Position.Y - HitboxSize / 2f),
-                HitboxSize,
-                HitboxSize
-            );
-        }
-    }
 
     public Hand(int hitboxSize)
     {
@@ -201,7 +184,21 @@ public class Hand
         hitPlayersThisAttack.Clear();
         state = HandState.Extending;
         attackTimer = 0f;
-        SoundRequested?.Invoke(GameAudioCue.HandSwing);
+
+        float pitch = 0f;
+        const float referenceSpeed = 3f;
+        const float pitchScale = 0.5f;
+
+        if(itemInHand is Tool tool)
+        {
+            pitch = MathHelper.Clamp(
+                (tool.AttackSpeed - referenceSpeed) * pitchScale,
+                -0.5f,
+                0.5f
+            );
+        }
+
+        SoundRequested?.Invoke(GameAudioCue.HandSwing, pitch);
 
         return true;
     }

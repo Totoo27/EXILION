@@ -31,16 +31,6 @@ public class RadialBar : Bar
         setValue(maxValue);
     }
 
-    public RadialBar(Texture2D progress, Rectangle rectangle, int maxValue, GraphicsDevice graphicsDevice, Vector2 textPosition, float minAngle = 0, float maxAngle = 360) : base(null, progress, null, rectangle, maxValue, textPosition)
-    {
-        this.minAngle = MathHelper.ToRadians(minAngle);
-        this.maxAngle = MathHelper.ToRadians(maxAngle);
-        this.graphicsDevice = graphicsDevice;
-        filledProgress = progress;
-        setValue(maxValue);
-    }
-
-
     private Texture2D CreateRadialMask(Texture2D sourceTexture, float percentage)
     {
         int width = sourceTexture.Width;

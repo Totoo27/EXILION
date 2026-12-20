@@ -1,19 +1,18 @@
-using System;
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.Entities.CatchableItems;
 using EXILION.Saving;
-using EXILION.World;
 using EXILION.Logic;
 
 namespace EXILION.Entities.LivingThings;
 
 public class Player : LivingThing
 {
-    #nullable enable
+    
     public const int maxStat = 100;
     private int maxOxygen = 100;
     private float runningMultiplier = 1f;
+    private float currentSpeedMultiplier = 1f;
     private const float ItemTransitionDuration = 0.5f;
     private float itemTransitionTimer;
     private Item? pendingHandItem;
@@ -42,6 +41,7 @@ public class Player : LivingThing
     public Hand rightHand { get; private set; } = new Hand(handHitboxSize);
     public Hand leftHand { get; private set; } = new Hand(handHitboxSize);
     private bool IsLeftNext = false;
+    public bool CanFillBottle = false;
 
     private float combatTimer = 0f;
     private const float combatCooldown = 3f; // Time in seconds before health regeneration can start after taking damage
@@ -63,11 +63,11 @@ public class Player : LivingThing
         rightHand.UpdateHandsOffset += leftHand.ManageOffsets;
         rightHand.ToolAttack += leftHand.StartToolAttack;
         rightHand.SoundRequested += RequestSound;
-        leftHand.SoundRequested += cue =>
+        leftHand.SoundRequested += (cue, attackSpeed) =>
         {
             if (rightHand.HeldItem is not Tool)
             {
-                RequestSound(cue);
+                RequestSound(cue, attackSpeed);
             }
         };
     }
@@ -168,7 +168,18 @@ public class Player : LivingThing
         Vector2 delta = Vector2.Zero;
 
         float armorSpeedMultiplier = inventory.EquippedArmor?.SpeedMultiplier ?? 1f;
-        float currentSpeed = speed * armorSpeedMultiplier * (input.Run ? 1.5f : 1f);
+
+        // Velocidad objetivo según si está corriendo.
+        float targetSpeedMultiplier = input.Run ? 1.3f : 1f;
+
+        // Transición gradual entre velocidades.
+        currentSpeedMultiplier += MathHelper.Clamp(
+            targetSpeedMultiplier - currentSpeedMultiplier,
+            -PlayerMovementSettings.SprintSpeedTransitionRate * deltaTime,
+            PlayerMovementSettings.SprintSpeedTransitionRate * deltaTime
+        );
+
+        float currentSpeed = speed * armorSpeedMultiplier * currentSpeedMultiplier;
 
         if (input.MoveLeft) delta.X -= 1f;
         if (input.MoveRight) delta.X += 1f;
@@ -183,35 +194,43 @@ public class Player : LivingThing
 
         if (delta != Vector2.Zero && input.Run)
         {
-            runningMultiplier = 0.5f;
+            runningMultiplier = 0.75f;
         }
 
-        if (allowMovement)
-            Move(delta, deltaTime, world, currentSpeed / speed);
+        if (allowMovement) Move(delta, deltaTime, world, currentSpeed / speed);
 
         // Hands
 
-        if (itemTransitionTimer <= 0f && input.PrimaryActionPressed && !input.PrimaryActionCaptured)
+        CanFillBottle = world != null && (world.IsInWater(position) || world.IsOxygenSupplied(position)) && rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id;
+
+        if (itemTransitionTimer <= 0f)
         {
-            if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null
-                && TryFillBottle(world)) return;
 
-            if (rightHand.hasItem)
+            if (input.InteractPressed)
             {
-                if (rightHand.DoAction(this)) return;
+                if (rightHand.HeldItem?.Id == ItemRegistry.BotellaVacia.Id && world != null && TryFillBottle(world)) return;
             }
 
-            // Hit with raw hand
-            if (rightHand.CanAttack && !leftHand.IsAttacking && !IsLeftNext)
+            if(input.PrimaryActionPressed && !input.PrimaryActionCaptured)
             {
-                rightHand.Attack();
-                IsLeftNext = true;
+                if (rightHand.hasItem)
+                {
+                    if (rightHand.DoAction(this)) return;
+                }
+
+                // Hit with raw hand
+                if (rightHand.CanAttack && !leftHand.IsAttacking && !IsLeftNext)
+                {
+                    rightHand.Attack();
+                    IsLeftNext = true;
+                }
+                else if (leftHand.CanAttack && !rightHand.IsAttacking && IsLeftNext)
+                {
+                    leftHand.Attack();
+                    IsLeftNext = false;
+                }
             }
-            else if (leftHand.CanAttack && !rightHand.IsAttacking && IsLeftNext)
-            {
-                leftHand.Attack();
-                IsLeftNext = false;
-            }
+            
         }
 
         Vector2 direction = mousePosition - position;
@@ -491,9 +510,9 @@ public class Player : LivingThing
 
     private bool TryFillBottle(World.World world)
     {
-        Item? filledBottle = world.IsInWater(position)
-            ? ItemRegistry.AguaPurificada
-            : world.IsOxygenSupplied(position) ? ItemRegistry.OxigenoEmbotellado : null;
+
+        Item? filledBottle = world.IsInWater(position) ? ItemRegistry.AguaPurificada : world.IsOxygenSupplied(position) ? ItemRegistry.OxigenoEmbotellado : null;
+
         if (filledBottle == null || !inventory.HasItem(ItemRegistry.BotellaVacia, 1)) return false;
 
         inventory.RemoveItem(ItemRegistry.BotellaVacia, 1);
@@ -524,11 +543,6 @@ public class Player : LivingThing
         }
 
         return CraftResult.Success;
-    }
-
-    public bool CanCraft(Recipe recipe, bool atCraftingTable = false)
-    {
-        return EvaluateCraft(recipe, atCraftingTable) == CraftResult.Success;
     }
 
     public CraftResult TryCraft(Recipe recipe, bool atCraftingTable = false)

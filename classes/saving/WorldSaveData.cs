@@ -1,7 +1,3 @@
-using System.Collections.Generic;
-using EXILION.Entities.LivingThings;
-using System;
-
 namespace EXILION.Saving;
 
 public class WorldSaveData

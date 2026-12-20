@@ -21,15 +21,12 @@ public static class Music
     private static float fadeDuration = 2f;
 
     public static event Action? musicStop;
-    private static bool songEnded = false;
 
     public static void Play(Song song, float fadeDuration = 0f)
     {
         if(!Assets.AudioAvaible) return;
         if (!enabled) return;
         if (song == null) return;
-
-        songEnded = false;
 
         if (currentSong == song)
         {
@@ -115,8 +112,7 @@ public static class Music
 
         if (MediaPlayer.State == MediaState.Stopped)
         {
-            songEnded = true;
-         musicStop?.Invoke();
+            musicStop?.Invoke();
         }
     }
 

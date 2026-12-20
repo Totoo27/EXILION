@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework.Media;
 using Microsoft.Xna.Framework.Input;
 using EXILION.Entities.LivingThings;
 using EXILION.Entities.CatchableItems;
-using EXILION.Entities;
 using EXILION.Items;
 using EXILION.UI;
 using EXILION.World;
@@ -163,7 +162,7 @@ public class GameScene : Scene
         }
 
         world.UpdateAroundPosition(player.position);
-        mapRenderer = new MapRenderer(Assets.Sprites.Tileset, Assets.Sprites.Objects, tileSize);
+        mapRenderer = new MapRenderer(Assets.Sprites.Tileset, Assets.Sprites.Objects, tileSize, Seed);
 
         isLoaded = true;
     }
@@ -184,10 +183,17 @@ public class GameScene : Scene
         }
     }
 
-    private void OnWorldObjectDamaged(WorldObjectId id, ObjectType type)
+    private void OnWorldObjectDamaged(WorldObjectId id, ObjectType type, bool isAllowed)
     {
-        ObjectAudio.PlayHit(type);
-        mapRenderer?.PlayObjectHitAnimation(id);
+        if (isAllowed)
+        {
+            ObjectAudio.PlayHit(type);
+            mapRenderer?.PlayObjectHitAnimation(id);
+            return;
+        }
+        
+        mapRenderer?.PlayObjectDeniedHitAnimation(id);
+        ObjectAudio.PlayDenied();
     }
 
     private void dropCreatureItems(Creature creature)
@@ -226,7 +232,7 @@ public class GameScene : Scene
         foreach (CreatureSaveData creatureData in saveData.Creatures ?? new List<CreatureSaveData>())
         {
             Creature creature = CreatureFactory.CreateRestoredCreature(creatureData, EntityHitboxSize());
-            creature.SoundRequested += GameAudio.Play;
+            creature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
             creatures.Add(creature);
         }
         
@@ -284,7 +290,8 @@ public class GameScene : Scene
             new CatchableItem(
                 new ItemStack(ItemRegistry.GeneradorO2, 1),
                 new Vector2(0, 0),
-                DropHitboxSize()
+                DropHitboxSize(),
+                inmortal: true
             )
 
         );
@@ -326,7 +333,7 @@ public class GameScene : Scene
                         {
                             localDamageFeedbackRemaining = 0.3f;
                             camera.damageShake(previousHealth - remote.Health);
-                            GameAudio.Play(GameAudioCue.PlayerDamage);
+                            GameAudio.Play(GameAudioCue.PlayerDamage, 0f);
                         }
                         if (player != null)
                         {
@@ -363,8 +370,14 @@ public class GameScene : Scene
                 {
                     if (!seenWorldHitEvents.Add(hitEvent.EventId)) continue;
                     worldHitEventOrder.Enqueue(hitEvent.EventId);
-                    while (worldHitEventOrder.Count > 2048)
-                        seenWorldHitEvents.Remove(worldHitEventOrder.Dequeue());
+                    while (worldHitEventOrder.Count > 2048) seenWorldHitEvents.Remove(worldHitEventOrder.Dequeue());
+                    
+                    if (!hitEvent.IsAllowed)
+                    {
+                        mapRenderer?.PlayObjectDeniedHitAnimation(hitEvent.ObjectId);
+                        ObjectAudio.PlayDenied();
+                        continue;
+                    }
                     ObjectAudio.PlayHit(hitEvent.Type);
                     mapRenderer?.PlayObjectHitAnimation(hitEvent.ObjectId);
                 }
@@ -401,6 +414,7 @@ public class GameScene : Scene
             if (HUD.inventoryUI.expanded)
             {
                 HUD.inventoryUI.Close();
+                if(HUD.craftingUI.AtCraftingTable) HUD.CloseCraftingTable();
             } else
             {
                 pausePanel.enabled = !pausePanel.enabled;
@@ -419,6 +433,11 @@ public class GameScene : Scene
         {
             blockPlacementMode = !blockPlacementMode;
         }
+        if (input.IsKeyPressed(Keys.C))
+        {
+            HUD.inventoryUI.Open();
+            HUD.craftingUI.Toggle();
+        }
 
         if (pausePanel.enabled)
         {
@@ -436,6 +455,8 @@ public class GameScene : Scene
             {
                 Matrix inverseCamera = Matrix.Invert(camera.GetViewMatrix());
                 mouseWorldPosition = Vector2.Transform(mouseWorldPosition, inverseCamera);
+                
+                camera.UpdateHealthBased(player.health, player.maxHealth, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             if (!isOnline) UpdateDiurnalCycle(gameTime);
@@ -461,18 +482,23 @@ public class GameScene : Scene
                 MoveRight: input.IsKeyHeld(Keys.D),
                 Run: input.IsKeyHeld(Keys.LeftShift),
                 PrimaryActionPressed: input.IsLeftMousePressed(),
-                PrimaryActionCaptured: input.IsMouseCaptured);
+                PrimaryActionCaptured: input.IsMouseCaptured,
+                InteractPressed: input.IsKeyPressed(Keys.E)
+            );
+
             if (isOnline)
                 networkConnection?.SetInput(
-                    playerInput with { InteractPressed = input.IsKeyPressed(Keys.E) },
+                    playerInput,
                     new System.Numerics.Vector2(mouseWorldPosition.X, mouseWorldPosition.Y),
                     player.rightHand.HeldItem?.Id ?? -1,
                     placeBlock);
+
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
             if (isOnline)
                 localPredictedPosition = player.PredictPosition(localPredictedPosition, playerInput, deltaTime, world);
-            player.Update(mouseWorldPosition, playerInput, deltaTime, world,
-                allowMovement: !isOnline, simulateStats: !isOnline);
+
+            player.Update(mouseWorldPosition, playerInput, deltaTime, world, allowMovement: !isOnline, simulateStats: !isOnline);
 
             if (!isOnline)
             {
@@ -500,9 +526,11 @@ public class GameScene : Scene
             }
 
             // Cierre automático de la mesa si el jugador se aleja
-            if (HUD.craftingUI.AtCraftingTable && !world.IsNearCraftingTable(player.position))
+            if (HUD.craftingUI.AtCraftingTable)
             {
-                HUD.CloseCraftingTable();
+                if(!world.IsNearInteractableObject(player.position)) HUD.CloseCraftingTable();
+                else
+                if(!(world.GetNearInteractableObject(player.position).Interaction == ObjectInteraction.CraftingTable)) HUD.CloseCraftingTable();
             }
             UpdateInteractionPrompt();
 
@@ -514,21 +542,34 @@ public class GameScene : Scene
                 }
                 else
                 {
-                    if (world.IsNearExit(player.position))
+
+                    var obj = world.GetNearInteractableObject(player.position);
+
+                    if (obj != null)
                     {
-                        victoryPanel.Enabled = true;
-                        Music.musicStop -= changeMusic;
-                        Music.Play(Assets.Songs.MenuMusic);
+                        
+                        switch(obj.Interaction)
+                        {
+                            case ObjectInteraction.CraftingTable:
+                                HUD.OpenCraftingTable();
+                                break;
+
+                            case ObjectInteraction.Exit:
+                                victoryPanel.Enabled = true;
+                                Music.musicStop -= changeMusic;
+                                Music.Play(Assets.Songs.MenuMusic);
+                                break;
+
+                            default:
+                                break;
+                        }
                     }
                     else
                     {
-                        bool touchedItem = gameLogic.TryPickupItems(player, catchableItems);
-
-                        if (!touchedItem && world.IsNearCraftingTable(player.position))
-                        {
-                            HUD.OpenCraftingTable();
-                        }
+                        if(player.CanFillBottle) return;
+                        gameLogic.TryPickupItems(player, catchableItems);
                     }
+
                 }
             }
         
@@ -544,7 +585,7 @@ public class GameScene : Scene
                 (type, position) => CreatureFactory.CreateCreature(type, position, EntityHitboxSize()));
             if (spawnedCreature != null)
             {
-                spawnedCreature.SoundRequested += GameAudio.Play;
+                spawnedCreature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
                 creatures.Add(spawnedCreature);
             }
             camera.Follow(isOnline ? localPredictedPosition : player.position);
@@ -571,7 +612,7 @@ public class GameScene : Scene
                 isNewCreature = true;
                 creature = CreatureFactory.CreateCreature(snapshot.Type,
                     new Vector2(snapshot.X, snapshot.Y), EntityHitboxSize(), snapshot.CreatureId);
-                creature.SoundRequested += GameAudio.Play;
+                creature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
             }
             creature.ApplyNetworkState(snapshot.X, snapshot.Y, snapshot.Rotation, snapshot.Health, !isNewCreature);
             synchronized.Add(creature);
@@ -679,19 +720,31 @@ public class GameScene : Scene
 
         Rectangle playerHitbox = player.GetHitbox();
 
-        bool nearItem = catchableItems.Any(item =>
+        CatchableItem nearItem = catchableItems.FirstOrDefault(item =>
             playerHitbox.Intersects(item.GetHitbox())
         );
 
-        bool nearCraftingTable = world.IsNearCraftingTable(player.position);
-        bool nearExit = world.IsNearExit(player.position);
+        // Interaction Privileges: Catch item > fill bottle > interact object
 
-        interactionPrompt.Visible = nearItem || nearCraftingTable || nearExit;
+        interactionPrompt.SetSprite(nearItem != null ? nearItem.Stack.Item.Id : null);
+        
+        bool canFillBottle = player.CanFillBottle;  
+
+        if (canFillBottle)
+        {
+            if(world.IsInWater(player.position)) interactionPrompt.SetSprite(ItemRegistry.AguaPurificada.Id);
+            else interactionPrompt.SetSprite(ItemRegistry.OxigenoEmbotellado.Id);
+        }
+
+        ObjectDefinition objectDefinition = world.GetNearInteractableObject(player.position);
+        bool nearInteractable = objectDefinition != null;
+        if(nearInteractable) interactionPrompt.SetSprite(ItemRegistry.GetByObjectType(objectDefinition.Type)?.Id);
+
+        interactionPrompt.Visible = nearItem != null || nearInteractable || canFillBottle;
     }
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        float playerY = player != null ? player.position.Y : float.MaxValue;
 
         mapRenderer?.Draw(spriteBatch, world);
         mapRenderer?.DrawOxygenRanges(spriteBatch, world, pixel);
@@ -704,7 +757,6 @@ public class GameScene : Scene
                 entityRenderer.DrawDrop(spriteBatch, item, pixel, GameContext.showHitboxes);
             }
         }
-        
         
         // Player & objects
         mapRenderer?.DrawObjects(spriteBatch, world, false);
@@ -854,7 +906,7 @@ public class GameScene : Scene
     private void processPlayerSpawn(bool isNewGame)
     {
         player = new Player(Vector2.Zero, EntityHitboxSize());
-        player.SoundRequested += GameAudio.Play;
+        player.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
         if (isOnline && !restoredOnlineProfile && networkConnection != null)
         {
             player.Restore(networkConnection.Ticket.Player);

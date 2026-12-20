@@ -18,7 +18,13 @@ public class MapRenderer
 
     private readonly Texture2D _tileset;
     private readonly Texture2D _objectsTexture;
+    private readonly HashSet<TileType> _fixedOrientationTiles = new()
+    {
+        TileType.DeepWater,
+        TileType.Water
+    };
     private readonly int _tileSize;
+    private readonly int _worldSeed;
     private readonly Dictionary<TileType, Rectangle> _sourceRects;
     private readonly Rectangle defaultRectangle = new(0, 0, ObjectSourceSize, ObjectSourceSize);
     private readonly List<WorldObject> _visibleObjects = new();
@@ -26,11 +32,12 @@ public class MapRenderer
     private float _waterFrameTimer;
     private int _waterFrame;
 
-    public MapRenderer(Texture2D tileset, Texture2D objectsTexture, int tileSize)
+    public MapRenderer(Texture2D tileset, Texture2D objectsTexture, int tileSize, int worldSeed)
     {
         _tileset = tileset;
         _objectsTexture = objectsTexture;
         _tileSize = tileSize;
+        _worldSeed = worldSeed;
 
         _sourceRects = new Dictionary<TileType, Rectangle>
         {
@@ -59,6 +66,8 @@ public class MapRenderer
 
     public void PlayObjectHitAnimation(WorldObjectId id) => _hitFeedback.Play(id);
 
+    public void PlayObjectDeniedHitAnimation(WorldObjectId id) => _hitFeedback.PlayDenied(id);
+
     public void Draw(SpriteBatch spriteBatch, World world)
     {
         foreach (var chunk in world.LoadedChunks)
@@ -69,17 +78,75 @@ public class MapRenderer
             for (int lx = 0; lx < Chunk.Size; lx++)
             for (int ly = 0; ly < Chunk.Size; ly++)
             {
+                int tileX = baseX + lx;
+                int tileY = baseY + ly;
+
                 var destination = new Rectangle(
-                    (baseX + lx) * _tileSize, (baseY + ly) * _tileSize, _tileSize, _tileSize);
+                    tileX * _tileSize,
+                    tileY * _tileSize,
+                    _tileSize,
+                    _tileSize
+                );
+
                 TileType type = chunk.Tiles[lx, ly].Type;
+
                 Rectangle source = type switch
                 {
-                    TileType.Water => new Rectangle(WaterSourceX, _waterFrame * TileSourceSize, TileSourceSize, TileSourceSize),
-                    TileType.DeepWater => new Rectangle(DeepWaterSourceX, _waterFrame * TileSourceSize, TileSourceSize, TileSourceSize),
+                    TileType.Water => new Rectangle(
+                        WaterSourceX,
+                        _waterFrame * TileSourceSize,
+                        TileSourceSize,
+                        TileSourceSize),
+
+                    TileType.DeepWater => new Rectangle(
+                        DeepWaterSourceX,
+                        _waterFrame * TileSourceSize,
+                        TileSourceSize,
+                        TileSourceSize),
+
                     _ => _sourceRects[type]
                 };
-                spriteBatch.Draw(_tileset, destination, source, Color.White);
+
+                if (type == TileType.Water || type == TileType.DeepWater)
+                {
+                    // El agua conserva su animación original.
+                    spriteBatch.Draw(_tileset, destination, source, Color.White);
+                }
+                else
+                {
+                    SpriteEffects effects = GetTileVariation(tileX, tileY, type);
+
+                    spriteBatch.Draw(
+                        _tileset,
+                        destination,
+                        source,
+                        Color.White,
+                        0f,
+                        Vector2.Zero,
+                        effects,
+                        0f
+                    );
+                }
             }
+        }
+    }
+
+    private SpriteEffects GetTileVariation(int tileX, int tileY, TileType type)
+    {
+        if (_fixedOrientationTiles.Contains(type)) return SpriteEffects.None;
+
+        unchecked
+        {
+            uint hash = (uint)_worldSeed;
+
+            hash ^= (uint)tileX * 374761393u;
+            hash ^= (uint)tileY * 668265263u;
+            hash ^= (uint)type * 2246822519u;
+
+            hash = (hash ^ (hash >> 13)) * 1274126177u;
+            hash ^= hash >> 16;
+
+            return (SpriteEffects)(hash & 3);
         }
     }
 
@@ -89,7 +156,8 @@ public class MapRenderer
         foreach (var chunk in world.LoadedChunks)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed && !_hitFeedback.IsDestroyPlaying(obj.Id)) _hitFeedback.PlayDestroy(obj.Id);
+            if (obj.IsDestroyed && !_hitFeedback.IsDestroyPlaying(obj.Id)) continue;
             if (ObjectVisuals.Get(obj.Type).AbovePlayer != drawAbove) continue;
             _visibleObjects.Add(obj);
         }
@@ -127,7 +195,14 @@ public class MapRenderer
             Vector2 center = ObjectCenter(obj);
             float width = visual.DrawWidthTiles * _tileSize;
             float height = width * source.Value.Height / source.Value.Width;
-            float scale = _hitFeedback.GetScale(obj.Id);
+            float scale = _hitFeedback.IsDestroyPlaying(obj.Id)
+                        ? _hitFeedback.GetDestroyScale(obj.Id)
+                        : _hitFeedback.GetScale(obj.Id);
+
+            float opacity = _hitFeedback.IsDestroyPlaying(obj.Id)
+                            ? _hitFeedback.GetDestroyOpacity(obj.Id)
+                            : 1f;
+
             var destination = new Rectangle(
                 (int)(center.X - width * scale / 2f),
                 (int)(center.Y - height * scale / 2f),
@@ -135,7 +210,25 @@ public class MapRenderer
                 (int)(height * scale)
             );
 
-            spriteBatch.Draw(texture, destination, source, Color.White);
+            spriteBatch.Draw(texture, destination, source, Color.White * opacity);
+            scale = _hitFeedback.GetScale(obj.Id);
+
+            if (_hitFeedback.IsDeniedPlaying(obj.Id))
+            {
+                Texture2D sprite = Assets.Sprites.Denied;
+                float deniedOpacity = _hitFeedback.GetDeniedOpacity(obj.Id);
+                spriteBatch.Draw(
+                    sprite,
+                    new Vector2(center.X - scale*sprite.Width/2, center.Y - scale*sprite.Height/2),
+                    null,
+                    Color.White * deniedOpacity,
+                    0f,
+                    Vector2.Zero,
+                    scale,
+                    SpriteEffects.None,
+                    0f
+                );
+            }
         }
     }
 
@@ -174,7 +267,7 @@ public class MapRenderer
         foreach (var chunk in world.LoadedChunks)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
 
             float radius = obj.Definition.CollisionRadius * _tileSize;
             if (radius <= 0f) continue;

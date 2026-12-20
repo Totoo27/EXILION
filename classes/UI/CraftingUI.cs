@@ -20,7 +20,7 @@ public class CraftingUI
     private const int DetailLineHeight = 36;
     private const int IconPadding = 4;
     private const int TextPadding = 8;
-    private const int ScrollBarWidth = 4;
+    private const int ScrollBarWidth = 6;
     private const int MinThumbHeight = 12;
 
     private const int CraftButtonHeight = 40;
@@ -224,7 +224,7 @@ public class CraftingUI
             Rectangle rowRect = GetRowRect(i);
 
             bool isSelected = recipe == SelectedRecipe;
-            Color rowColor = isSelected ? Color.White * 0.8f : Color.LightSkyBlue * 0.5f;
+            Color rowColor = isSelected ? Color.White * 0.8f : (AtCraftingTable ? Color.LightSkyBlue : Color.DarkGray) * 0.5f;
             spriteBatch.Draw(pixel, rowRect, rowColor);
 
             DrawItemLine(spriteBatch, recipe.Result, recipe.Result.Name, rowRect, Color.White);

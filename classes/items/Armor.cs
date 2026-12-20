@@ -1,5 +1,3 @@
-using System;
-
 namespace EXILION.Items;
 
 public class Armor : Item

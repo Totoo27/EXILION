@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using EXILION.Entities.LivingThings;
 using EXILION.UI.Bar;
-using EXILION.UI;
 
 namespace EXILION.UI.HUD;
 
@@ -193,11 +191,6 @@ public class HUD
         spriteBatch.DrawString(Assets.Fonts.PixelArtSmall, $"Coordinates: {tileX}, {tileY}", new Vector2(gameContext.ScaleX(24), gameContext.ScaleY(40)), Color.White);
         inventoryUI.Draw(spriteBatch);
         craftingUI.Draw(spriteBatch);
-    }
-
-    public int getSelectedSlotIndex()
-    {
-        return inventoryUI.SelectedSlotIndex;
     }
 
     public void setTime(int value)

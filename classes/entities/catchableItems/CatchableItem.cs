@@ -1,15 +1,12 @@
 using Microsoft.Xna.Framework;
 using EXILION.Items;
 using EXILION.Saving;
-using System;
 
 namespace EXILION.Entities.CatchableItems;
 
 public class CatchableItem : Entity
 {
-    private const int HitboxSize = 28; // más chico que el del jugador (40)
-
-    private readonly EXILION.Logic.CatchableItemState state;
+    private readonly Logic.CatchableItemState state;
     private Vector2 networkTargetPosition;
     private Vector2 networkVisualPosition;
     private bool hasNetworkTarget;
@@ -18,10 +15,10 @@ public class CatchableItem : Entity
     public ItemStack Stack => state.Stack;
     public bool Picked => state.Picked;
 
-    public CatchableItem(ItemStack stack, Vector2 position, Point hitboxSize, Guid? networkId = null)
+    public CatchableItem(ItemStack stack, Vector2 position, Point hitboxSize, Guid? networkId = null, bool inmortal = false)
         : base(position, hitboxSize)
     {
-        state = new EXILION.Logic.CatchableItemState(stack);
+        state = new EXILION.Logic.CatchableItemState(stack, inmortal);
         NetworkId = networkId ?? Guid.NewGuid();
         networkVisualPosition = position;
 
@@ -49,7 +46,6 @@ public class CatchableItem : Entity
     {
         state.Update(deltaTime);
         if (Picked) return;
-
     }
 
     public CatchableItemSaveData GetSaveData()

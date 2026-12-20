@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Microsoft.Xna.Framework;
 using EXILION.Entities;
 using EXILION.Entities.LivingThings;
@@ -15,14 +12,14 @@ public class World
     private readonly Dictionary<(int, int), Chunk> _loadedChunks = new();
     private float _regrowthTimer;
     private int _regrowthCycle;
-    private const float RegrowthIntervalSeconds = 10f;
+    private const float RegrowthIntervalSeconds = 5f;
     private const int RegrowthRadiusChunks = 3;
 
     public int TileSize { get; }
     public int RenderDistanceChunks { get; set; } = 2;
     public WorldObjectStateStore ObjectStates { get; } = new();
     public event Action<WorldObject> ObjectDestroyed;
-    public event Action<WorldObjectId, ObjectType> ObjectDamaged;
+    public event Action<WorldObjectId, ObjectType, bool> ObjectDamaged;
 
     public World(int seed, int tileSize)
     {
@@ -112,7 +109,7 @@ public class World
         int tileY = chunkY * Chunk.Size + localY;
         foreach (var existing in chunk.Objects)
         {
-            if (!existing.IsDestroyed && !existing.IsCollected
+            if (!existing.IsDestroyed
                 && (int)MathF.Floor(existing.TileX) == tileX
                 && (int)MathF.Floor(existing.TileY) == tileY)
                 return;
@@ -123,7 +120,7 @@ public class World
         var spawn = _objectGenerator.TryGenerateAt(chunk, localX, localY, spawnIndex, random);
         if (spawn == null) return;
 
-        var state = new WorldObjectState(spawn.Value.Id, ObjectProperties.Get(spawn.Value.Type).MaxHealth, false, false, spawn.Value.Type);
+        var state = new WorldObjectState(spawn.Value.Id, ObjectProperties.Get(spawn.Value.Type).MaxHealth, false, spawn.Value.Type);
         ObjectStates.Record(state);
         chunk.Objects.Add(new WorldObject(spawn.Value.Id, spawn.Value.Type,
             spawn.Value.TileX, spawn.Value.TileY, state, ObjectStates.Record,
@@ -133,17 +130,7 @@ public class World
         Console.WriteLine("Player position: " + worldPosition);
     }
 
-    public bool IsWalkable(Vector2 worldPosition, float radius = 0f)
-        => IsWalkable(worldPosition, radius, false);
-
-    public bool IsWalkable(Vector2 worldPosition, float radius, bool allowShallowWater)
-    {
-        // Revisamos las cuatro esquinas para que el jugador no quede medio metido en el agua.
-        if (!IsTileWalkable(worldPosition.X - radius, worldPosition.Y - radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X + radius, worldPosition.Y - radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X - radius, worldPosition.Y + radius, allowShallowWater)) return false;
-        if (!IsTileWalkable(worldPosition.X + radius, worldPosition.Y + radius, allowShallowWater)) return false;
-
+    public bool IsWalkable(Vector2 worldPosition, float radius = 0f) {
         return !IntersectsBlockingObject(worldPosition, radius);
     }
 
@@ -161,7 +148,7 @@ public class World
 
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
             if ((int)MathF.Floor(obj.TileX) == tileX && (int)MathF.Floor(obj.TileY) == tileY)
                 return true;
         }
@@ -169,21 +156,34 @@ public class World
         return false;
     }
 
-    public bool IsInShallowWater(Vector2 worldPosition, float radius, bool alreadySwimming)
+    public TileDefinition? GetMovementTerrain(Vector2 worldPosition, float radius)
     {
-        int waterSamples = 0;
         const int samplesPerAxis = 3;
+
+        Dictionary<TileType?, int> tileCounts = new();
+
         for (int x = 0; x < samplesPerAxis; x++)
-        for (int y = 0; y < samplesPerAxis; y++)
         {
-            float sampleX = worldPosition.X - radius + 2f * radius * x / (samplesPerAxis - 1);
-            float sampleY = worldPosition.Y - radius + 2f * radius * y / (samplesPerAxis - 1);
-            if (GetTileTypeAt(sampleX, sampleY) == TileType.Water) waterSamples++;
+            for (int y = 0; y < samplesPerAxis; y++)
+            {
+                float sampleX = worldPosition.X - radius
+                    + 2f * radius * x / (samplesPerAxis - 1);
+
+                float sampleY = worldPosition.Y - radius
+                    + 2f * radius * y / (samplesPerAxis - 1);
+
+                TileType? tileType = GetTileTypeAt(sampleX, sampleY);
+
+                if (tileType == null) continue;
+                if (!tileCounts.TryAdd(tileType, 1)) tileCounts[tileType]++;
+            }
         }
 
-        return alreadySwimming
-            ? waterSamples > 0
-            : waterSamples / 9f >= PlayerMovementSettings.ShallowWaterEnterCoverage;
+        if (!tileCounts.Any()) return null;
+
+        TileType? dominantTile = tileCounts.OrderByDescending(pair => pair.Value).First().Key;
+
+        return TileProperties.TileDefinitions[dominantTile];
     }
 
     public bool TryPlaceBlock(Vector2 worldPosition, Vector2 playerPosition, float playerRadius, Structure item)
@@ -213,7 +213,7 @@ public class World
 
         // Reserve SpawnIndex -1 for player placed blocks so generated IDs and world seed stay unchanged.
         var id = new WorldObjectId(_generator.Seed, tileX, tileY, -1);
-        var state = new WorldObjectState(id, ObjectProperties.Get(item.objectType).MaxHealth, false, false, item.objectType);
+        var state = new WorldObjectState(id, ObjectProperties.Get(item.objectType).MaxHealth, false, item.objectType);
         ObjectStates.Record(state);
         chunk.Objects.Add(new WorldObject(id, item.objectType, tileX + 0.5f, tileY + 0.5f,
             state, ObjectStates.Record, obj => ObjectDestroyed?.Invoke(obj)));
@@ -224,7 +224,7 @@ public class World
         foreach (var chunk in _loadedChunks.Values)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
+            if (obj.IsDestroyed) continue;
             float radius = obj.Definition.OxygenRadiusTiles * TileSize;
             if (radius <= 0f) continue;
             float dx = obj.TileX * TileSize - worldPosition.X;
@@ -233,36 +233,26 @@ public class World
         }
         return false;
     }
-    public bool IsNearCraftingTable(Vector2 worldPosition)
+
+    public ObjectDefinition? GetNearInteractableObject(Vector2 worldPosition)
     {
         foreach (var chunk in _loadedChunks.Values)
         foreach (var obj in chunk.Objects)
         {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
-            if (!obj.Definition.IsCraftingTable) continue;
+            if (obj.IsDestroyed) continue;
+            if (!obj.Definition.Interactable) continue;
 
             float radius = obj.Definition.InteractionRadiusTiles * TileSize;
             float dx = obj.TileX * TileSize - worldPosition.X;
             float dy = obj.TileY * TileSize - worldPosition.Y;
-            if (dx * dx + dy * dy <= radius * radius) return true;
+            if (dx * dx + dy * dy <= radius * radius) return obj.Definition;
         }
-        return false;
+        return null;
     }
 
-    public bool IsNearExit(Vector2 worldPosition)
+    public bool IsNearInteractableObject(Vector2 worldPosition)
     {
-        foreach (var chunk in _loadedChunks.Values)
-        foreach (var obj in chunk.Objects)
-        {
-            if (obj.IsDestroyed || obj.IsCollected) continue;
-            if (!obj.Definition.IsExit) continue;
-
-            float radius = obj.Definition.InteractionRadiusTiles * TileSize;
-            float dx = obj.TileX * TileSize - worldPosition.X;
-            float dy = obj.TileY * TileSize - worldPosition.Y;
-            if (dx * dx + dy * dy <= radius * radius) return true;
-        }
-        return false;
+        return GetNearInteractableObject(worldPosition) != null;
     }
 
     public bool IsInWater(Vector2 worldPosition)
@@ -335,32 +325,10 @@ public class World
                 if (!registerHit(obj.Id)) continue;
 
                 bool isAllowedTool = heldItem != null && obj.Definition.CanBeBrokenBy(heldItem);
-                bool isAllowed = heldItem == null ? obj.Definition.HandCanBreak : isAllowedTool;
-                if (obj.ApplyDamage(isAllowed ? damage : 1, allowDrops: isAllowed))
-                    ObjectDamaged?.Invoke(obj.Id, obj.Type);
+                bool isAllowed = heldItem is not Tool ? obj.Definition.HandCanBreak : isAllowedTool;
+                if (obj.ApplyDamage(isAllowed ? damage : 1, allowDrops: isAllowed)) ObjectDamaged?.Invoke(obj.Id, obj.Type, isAllowed);
             }
         }
-    }
-
-    // Busca el tile que hay debajo de este punto y comprueba si se puede caminar por él.
-    private bool IsTileWalkable(float pixelX, float pixelY, bool allowShallowWater = false)
-    {
-        int tileX = (int)MathF.Floor(pixelX / TileSize);
-        int tileY = (int)MathF.Floor(pixelY / TileSize);
-
-        int chunkX = (int)MathF.Floor((float)tileX / Chunk.Size);
-        int chunkY = (int)MathF.Floor((float)tileY / Chunk.Size);
-
-        int localX = tileX - chunkX * Chunk.Size;
-        int localY = tileY - chunkY * Chunk.Size;
-
-        if (_loadedChunks.TryGetValue((chunkX, chunkY), out var chunk))
-        {
-            TileType type = chunk.Tiles[localX, localY].Type;
-            return TileProperties.IsWalkable(type) || (allowShallowWater && type == TileType.Water);
-        }
-
-        return true;
     }
 
     private TileType? GetTileTypeAt(float pixelX, float pixelY)
@@ -443,8 +411,7 @@ public class World
             var obj = new WorldObject(spawn.Id, spawn.Type, spawn.TileX, spawn.TileY,
                 savedState, ObjectStates.Record, obj => ObjectDestroyed?.Invoke(obj));
 
-            if (!obj.IsDestroyed && !obj.IsCollected)
-                chunk.Objects.Add(obj);
+            if (!obj.IsDestroyed) chunk.Objects.Add(obj);
         }
 
         foreach (var state in ObjectStates.CaptureSnapshot())

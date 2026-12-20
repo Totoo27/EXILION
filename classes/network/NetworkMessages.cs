@@ -1,18 +1,7 @@
-﻿using System;
-using System.Numerics;
-using EXILION.Logic;
-using EXILION.World;
+﻿using EXILION.World;
 using EXILION.Entities.LivingThings;
 
 namespace EXILION.Network;
-
-public sealed record PlayerInputMessage(
-    Guid PlayerId,
-    int Sequence,
-    PlayerInput Input,
-    float MouseX,
-    float MouseY
-);
 
 public sealed record PlayerSnapshot(
     Guid PlayerId,
@@ -57,4 +46,4 @@ public sealed record CreatureSnapshot(Guid CreatureId, float X, float Y, float R
 
 public sealed record CatchableItemSnapshot(Guid ItemId, int ItemTypeId, int Quantity, float X, float Y);
 
-public sealed record WorldObjectHitEvent(int EventId, WorldObjectId ObjectId, ObjectType Type);
+public sealed record WorldObjectHitEvent(int EventId, WorldObjectId ObjectId, ObjectType Type, bool IsAllowed);
