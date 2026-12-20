@@ -44,7 +44,7 @@ public class InstructionsPanel
     // Instructions
     private SpriteFont instructionsFont;
     private string instructions =
-            "HOW TO PLAY\n\n" +
+            "CONTROLS\n\n" +
             "WASD - Move\n" +
             "LShift - Sprint\n" +
             "Mouse - Aim\n" +
@@ -53,6 +53,7 @@ public class InstructionsPanel
             "E - Interact\n" +
             "B - Toggle Building Mode\n" +
             "I - Toggle inventory\n" +
+            "C - Toggle Crafting\n" +
             "Numbers - Select Hotbar\n\n" +
             "G - Manual Save\n" +
             "H - Show hitboxes\n" +

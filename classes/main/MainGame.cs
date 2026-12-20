@@ -125,6 +125,11 @@ public class MainGame : Game, IDisplaySettings, IGameData
         camera.updateViewPort(GraphicsDevice.Viewport);
     }
 
+    public bool IsFullScreen()
+    {
+        return _graphics.IsFullScreen;
+    }
+
     public static void Exit()
     {
         ((Game)_instance).Exit();

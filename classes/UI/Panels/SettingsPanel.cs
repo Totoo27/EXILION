@@ -34,10 +34,11 @@ public class SettingsPanel
 
     // Buttons
     private Button backButton;
-    private Button fullScreenButton;
+    private CheckBox FullScreenCheckBox;
     private CheckBox musicCheckBox;
     private CheckBox SFXCheckBox;
     private Button instructionsButton;
+    private Button HowToPlayButton;
 
     // Buttons config
     private Texture2D buttonSprite;
@@ -46,6 +47,7 @@ public class SettingsPanel
 
     // Instructions
     private InstructionsPanel instructionsPanel;
+    private HowToPlayPanel howToPlayPanel;
 
     public bool enabled = false;
 
@@ -75,6 +77,7 @@ public class SettingsPanel
     {
 
         this.instructionsPanel = new InstructionsPanel(gameContext, GraphicsDevice, input);
+        this.howToPlayPanel = new HowToPlayPanel(gameContext, GraphicsDevice, input, position);
         GraphicsDevice graphicsDevice = GraphicsDevice;
         pixel = new Texture2D(graphicsDevice, 1, 1);
         pixel.SetData(new[] { Color.White });
@@ -101,19 +104,19 @@ public class SettingsPanel
             font
         );
 
-        fullScreenButton = new Button(
-            "FullScreen",
+        instructionsButton = new Button(
+            "Controls",
             new Rectangle(
                 (int)position.X,
                 (int)position.Y,
-                gameContext.ScaleX(180),
+                gameContext.ScaleX(220),
                 gameContext.ScaleY(50)
             ),
             buttonSprite,
             font
         );
 
-        instructionsButton = new Button(
+        HowToPlayButton = new Button(
             "How to play",
             new Rectangle(
                 (int)position.X,
@@ -123,6 +126,19 @@ public class SettingsPanel
             ),
             buttonSprite,
             font
+        );
+
+        FullScreenCheckBox = new CheckBox(
+            "FullScreen",
+            new Rectangle(
+                (int)position.X,
+                (int)position.Y,
+                gameContext.ScaleX(140),
+                gameContext.ScaleY(50)
+            ),
+            font,
+            pixel,
+            displaySettings.IsFullScreen()
         );
 
         SFXCheckBox = new CheckBox(
@@ -161,9 +177,14 @@ public class SettingsPanel
 
         updateCheckBoxPosition(SFXCheckBox, gameContext.ScaleX(40), gameContext.ScaleY(20));
         updateCheckBoxPosition(musicCheckBox, gameContext.ScaleX(40), gameContext.ScaleY(80));
+        updateCheckBoxPosition(FullScreenCheckBox, gameContext.ScaleX(40), gameContext.ScaleY(140));
         updateButtonPosition(backButton, gameContext.ScaleX(40), Height - gameContext.ScaleY(90));
-        updateButtonPosition(fullScreenButton, Width - gameContext.ScaleX(200), gameContext.ScaleY(20));
         updateButtonPosition(instructionsButton, Width - gameContext.ScaleX(240), Height - gameContext.ScaleY(90));
+        updateButtonPosition(HowToPlayButton, Width - gameContext.ScaleX(240), Height - gameContext.ScaleY(150));
+
+        howToPlayPanel.position = position;
+        howToPlayPanel.Update();
+        if (howToPlayPanel.enabled) return;
 
         instructionsPanel.Update();
         if(instructionsPanel.enabled) return;
@@ -173,14 +194,14 @@ public class SettingsPanel
             scene.closeSettings();
         }
 
-        if (fullScreenButton.isClicked(mouseState))
-        {
-            displaySettings.ToggleFullScreen();
-        }
-
         if(instructionsButton.isClicked(mouseState))
         {
             instructionsPanel.enabled = true;
+        }
+
+        if(HowToPlayButton.isClicked(mouseState))
+        {
+            howToPlayPanel.enabled = true;
         }
 
         if (musicCheckBox.Update(mouseState))
@@ -193,6 +214,12 @@ public class SettingsPanel
         {
             SFX.toggle();
             SFXCheckBox.SetChecked(SFX.IsEnabled);
+        }
+
+        if (FullScreenCheckBox.Update(mouseState))
+        {
+            displaySettings.ToggleFullScreen();
+            FullScreenCheckBox.SetChecked(displaySettings.IsFullScreen());
         }
 
     }
@@ -275,10 +302,12 @@ public class SettingsPanel
         SFXCheckBox.Draw(spriteBatch);
         musicCheckBox.Draw(spriteBatch);
         backButton.Draw(spriteBatch, 1f);
-        fullScreenButton.Draw(spriteBatch, 1f);
+        FullScreenCheckBox.Draw(spriteBatch);
         instructionsButton.Draw(spriteBatch, 1f);
+        HowToPlayButton.Draw(spriteBatch, 1f);
 
         instructionsPanel.Draw(spriteBatch);
+        howToPlayPanel.Draw(spriteBatch);
     }
 
     public void initPanelTexture()

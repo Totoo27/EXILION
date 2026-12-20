@@ -36,6 +36,7 @@ public class GameScene : Scene
     // Panels
 
     private PausePanel pausePanel;
+    private HowToPlayPanel howToPlayPanel;
     private DeathPanel deathPanel;
     private VictoryPanel victoryPanel;
 
@@ -133,6 +134,7 @@ public class GameScene : Scene
         pixel.SetData(new[] { Color.White });
 
         pausePanel = new PausePanel(GameData, isOnline);
+        howToPlayPanel = new HowToPlayPanel(GameContext, graphicsDevice, input, new Vector2((GameContext.ScreenWidth - GameContext.ScaleX(1000)) / 2, (GameContext.ScreenHeight - GameContext.ScaleX(600)) / 2));
         deathPanel = new DeathPanel(GameData);
         victoryPanel = new VictoryPanel(GameData);
 
@@ -283,6 +285,8 @@ public class GameScene : Scene
 
     private void startNewGame()
     {
+        howToPlayPanel.enabled = true;
+
         processPlayerSpawn(true);
 
         catchableItems.Add(
@@ -411,6 +415,8 @@ public class GameScene : Scene
         if (input.IsKeyPressed(Keys.Escape))
         {
 
+            if (howToPlayPanel.enabled) howToPlayPanel.enabled = false;
+
             if (HUD.inventoryUI.expanded)
             {
                 HUD.inventoryUI.Close();
@@ -443,8 +449,9 @@ public class GameScene : Scene
         {
             pausePanel.Update();
             return;
-        } 
-            
+        }
+
+        if (howToPlayPanel.enabled) howToPlayPanel.Update();
         
         if(player != null)
         {
@@ -790,7 +797,7 @@ public class GameScene : Scene
         }
 
         if (GameContext?.showHitboxes == true) mapRenderer?.DrawObjectHitboxes(spriteBatch, world, pixel);
-        
+
     }
 
     public override void DrawUI(SpriteBatch spriteBatch)
@@ -807,6 +814,7 @@ public class GameScene : Scene
         pausePanel.Draw(spriteBatch);
         deathPanel.Draw(spriteBatch);
         victoryPanel.Draw(spriteBatch, pixel);
+        howToPlayPanel.Draw(spriteBatch);
     }
 
     public override void UnloadContent()
