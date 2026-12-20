@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/Totoo27/EXILION/compare/v2.5.0...v2.6.0) (2026-12-20)
+
+
+### Features
+
+* add sound variants based on attack speed ([741e8ea](https://github.com/Totoo27/EXILION/commit/741e8ead91eeb994827ef80c45d33fa288e9ee1d))
+
 ## [2.5.0](https://github.com/Totoo27/EXILION/compare/v2.4.0...v2.5.0) (2026-11-26)
 
 
