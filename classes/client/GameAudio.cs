@@ -5,7 +5,7 @@ namespace EXILION.Client;
 
 public static class GameAudio
 {
-    public static void Play(GameAudioCue cue)
+    public static void Play(GameAudioCue cue, float pitch = 0f)
     {
         var sound = cue switch
         {
@@ -20,6 +20,6 @@ public static class GameAudio
             _ => null
         };
 
-        if (sound != null) SFX.Play(sound);
+        SFX.Play(sound, pitch);
     }
 }

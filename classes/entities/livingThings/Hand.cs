@@ -16,7 +16,7 @@ public class Hand
 
     public event Action<Item?>? UpdateHandsOffset;
     public event Action<float>? ToolAttack;
-    public event Action<GameAudioCue>? SoundRequested;
+    public event Action<GameAudioCue, float>? SoundRequested;
     private Item? itemInHand;
     public Vector2 ItemPosition { get; private set; }
     public float ItemAngle { get; private set; }
@@ -184,7 +184,21 @@ public class Hand
         hitPlayersThisAttack.Clear();
         state = HandState.Extending;
         attackTimer = 0f;
-        SoundRequested?.Invoke(GameAudioCue.HandSwing);
+
+        float pitch = 0f;
+        const float referenceSpeed = 3f;
+        const float pitchScale = 0.5f;
+
+        if(itemInHand is Tool tool)
+        {
+            pitch = MathHelper.Clamp(
+                (tool.AttackSpeed - referenceSpeed) * pitchScale,
+                -0.5f,
+                0.5f
+            );
+        }
+
+        SoundRequested?.Invoke(GameAudioCue.HandSwing, pitch);
 
         return true;
     }

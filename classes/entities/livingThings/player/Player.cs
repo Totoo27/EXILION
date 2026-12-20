@@ -12,6 +12,7 @@ public class Player : LivingThing
     public const int maxStat = 100;
     private int maxOxygen = 100;
     private float runningMultiplier = 1f;
+    private float currentSpeedMultiplier = 1f;
     private const float ItemTransitionDuration = 0.5f;
     private float itemTransitionTimer;
     private Item? pendingHandItem;
@@ -62,11 +63,11 @@ public class Player : LivingThing
         rightHand.UpdateHandsOffset += leftHand.ManageOffsets;
         rightHand.ToolAttack += leftHand.StartToolAttack;
         rightHand.SoundRequested += RequestSound;
-        leftHand.SoundRequested += cue =>
+        leftHand.SoundRequested += (cue, attackSpeed) =>
         {
             if (rightHand.HeldItem is not Tool)
             {
-                RequestSound(cue);
+                RequestSound(cue, attackSpeed);
             }
         };
     }
@@ -167,7 +168,18 @@ public class Player : LivingThing
         Vector2 delta = Vector2.Zero;
 
         float armorSpeedMultiplier = inventory.EquippedArmor?.SpeedMultiplier ?? 1f;
-        float currentSpeed = speed * armorSpeedMultiplier * (input.Run ? 1.5f : 1f);
+
+        // Velocidad objetivo según si está corriendo.
+        float targetSpeedMultiplier = input.Run ? 1.3f : 1f;
+
+        // Transición gradual entre velocidades.
+        currentSpeedMultiplier += MathHelper.Clamp(
+            targetSpeedMultiplier - currentSpeedMultiplier,
+            -PlayerMovementSettings.SprintSpeedTransitionRate * deltaTime,
+            PlayerMovementSettings.SprintSpeedTransitionRate * deltaTime
+        );
+
+        float currentSpeed = speed * armorSpeedMultiplier * currentSpeedMultiplier;
 
         if (input.MoveLeft) delta.X -= 1f;
         if (input.MoveRight) delta.X += 1f;
@@ -182,7 +194,7 @@ public class Player : LivingThing
 
         if (delta != Vector2.Zero && input.Run)
         {
-            runningMultiplier = 0.5f;
+            runningMultiplier = 0.75f;
         }
 
         if (allowMovement) Move(delta, deltaTime, world, currentSpeed / speed);

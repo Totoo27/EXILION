@@ -232,7 +232,7 @@ public class GameScene : Scene
         foreach (CreatureSaveData creatureData in saveData.Creatures ?? new List<CreatureSaveData>())
         {
             Creature creature = CreatureFactory.CreateRestoredCreature(creatureData, EntityHitboxSize());
-            creature.SoundRequested += GameAudio.Play;
+            creature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
             creatures.Add(creature);
         }
         
@@ -333,7 +333,7 @@ public class GameScene : Scene
                         {
                             localDamageFeedbackRemaining = 0.3f;
                             camera.damageShake(previousHealth - remote.Health);
-                            GameAudio.Play(GameAudioCue.PlayerDamage);
+                            GameAudio.Play(GameAudioCue.PlayerDamage, 0f);
                         }
                         if (player != null)
                         {
@@ -585,7 +585,7 @@ public class GameScene : Scene
                 (type, position) => CreatureFactory.CreateCreature(type, position, EntityHitboxSize()));
             if (spawnedCreature != null)
             {
-                spawnedCreature.SoundRequested += GameAudio.Play;
+                spawnedCreature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
                 creatures.Add(spawnedCreature);
             }
             camera.Follow(isOnline ? localPredictedPosition : player.position);
@@ -612,7 +612,7 @@ public class GameScene : Scene
                 isNewCreature = true;
                 creature = CreatureFactory.CreateCreature(snapshot.Type,
                     new Vector2(snapshot.X, snapshot.Y), EntityHitboxSize(), snapshot.CreatureId);
-                creature.SoundRequested += GameAudio.Play;
+                creature.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
             }
             creature.ApplyNetworkState(snapshot.X, snapshot.Y, snapshot.Rotation, snapshot.Health, !isNewCreature);
             synchronized.Add(creature);
@@ -906,7 +906,7 @@ public class GameScene : Scene
     private void processPlayerSpawn(bool isNewGame)
     {
         player = new Player(Vector2.Zero, EntityHitboxSize());
-        player.SoundRequested += GameAudio.Play;
+        player.SoundRequested += (cue, pitch) => GameAudio.Play(cue, pitch);
         if (isOnline && !restoredOnlineProfile && networkConnection != null)
         {
             player.Restore(networkConnection.Ticket.Player);

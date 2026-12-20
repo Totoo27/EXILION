@@ -13,7 +13,7 @@ public abstract class LivingThing : Entity
     public bool IsSwimming { get; private set; }
     private float movementSpeedScale = 1f;
     protected GameAudioCue DamageSoundCue { get; }
-    public event Action<GameAudioCue>? SoundRequested;
+    public event Action<GameAudioCue, float>? SoundRequested;
     private float damagedTimer = 0f;
     public float DamageFeedbackRemaining => damagedTimer;
 
@@ -56,7 +56,7 @@ public abstract class LivingThing : Entity
         if (damagedTimer > 0f) damagedTimer = Math.Max(0f, damagedTimer - deltaTime);
     }
 
-    protected void RequestSound(GameAudioCue cue) => SoundRequested?.Invoke(cue);
+    protected void RequestSound(GameAudioCue cue, float pitch = 0f) => SoundRequested?.Invoke(cue, pitch);
 
     public virtual void takeDamage(int damage)
     {
