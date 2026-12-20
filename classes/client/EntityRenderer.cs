@@ -136,7 +136,7 @@ public sealed class EntityRenderer
     {
         EXILION.Items.Item? item = EXILION.Items.ItemRegistry.GetById(itemId);
         if (item == null) return;
-        float itemScale = item is EXILION.Items.Tool ? 2.5f : 0.8f;
+        float itemScale = item is EXILION.Items.Tool ? 1.25f : 0.8f;
         DrawSprite(spriteBatch, ItemVisuals.GetIcon(item), new Vector2(x, y), angle, itemScale, color);
     }
 
@@ -160,7 +160,7 @@ public sealed class EntityRenderer
         DrawSprite(spriteBatch, _handTexture, hand.Position + positionOffset, hand.Angle, 0.8f, color);
         if (hand.HeldItem is not null)
         {
-            float itemScale = hand.HeldItem is EXILION.Items.Tool ? 2.5f : 0.8f;
+            float itemScale = hand.HeldItem is EXILION.Items.Tool ? 1.25f : 0.8f;
             DrawSprite(spriteBatch, ItemVisuals.GetIcon(hand.HeldItem), hand.ItemPosition + positionOffset,
                 hand.ItemAngle, itemScale, color);
         }

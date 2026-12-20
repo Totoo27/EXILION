@@ -245,14 +245,6 @@ public class InventoryUI
 
             spriteBatch.Draw(slotTexture, slotRect, slotColor);
 
-            if (slotIndex == draggedSlotIndex) continue;
-
-            ItemStack stack = inventory.GetSlot(slotIndex);
-            if (stack == null) continue;
-
-                Texture2D? icon = ItemVisuals.GetIcon(stack.Item);
-                if (icon != null) spriteBatch.Draw(icon, slotRect, ItemVisuals.GetIconSource(stack.Item.Id), Color.White);
-
             if (row == 0)
             {
                 string hotkeyText = (col + 1).ToString();
@@ -263,6 +255,16 @@ public class InventoryUI
 
                 spriteBatch.DrawString(font, hotkeyText, textPosition, Color.White * 0.7f);
             }
+
+            if (slotIndex == draggedSlotIndex) continue;
+
+            ItemStack stack = inventory.GetSlot(slotIndex);
+            if (stack == null) continue;
+
+                Texture2D? icon = ItemVisuals.GetIcon(stack.Item);
+                if (icon != null) spriteBatch.Draw(icon, slotRect, ItemVisuals.GetIconSource(stack.Item.Id), Color.White);
+
+            
 
             if (stack.Quantity > 1)
             {
