@@ -24,14 +24,19 @@ public class GameScene : Scene
     // Game stats
 
     private float nightOpacity = 0f;
+    private float afternoonOpacity = 0f;
     private const int DIURNAL_PRESET_TIME = 200; // in seconds
     private int diurnalCycleTime = DIURNAL_PRESET_TIME; // in seconds
     private int dayCount = 1;
     private readonly GameClock gameClock = new GameClock();
     private const float MAX_NIGHT_OPACITY = 0.65f;
     private const float NIGHT_TRANSITION_SPEED = 0.15f;
+    private const int AFTERNOON_START_TIME = DIURNAL_PRESET_TIME / 2;
+    private const float AFTERNOON_FADE_DURATION = 10f;
+    private const float MAX_AFTERNOON_OPACITY = 0.25f;
     private bool night = false;
     private Color nightColor = new Color(30, 10, 45);
+    private Color afternoonColor = new Color(255, 164, 22);
 
     // Panels
 
@@ -806,6 +811,7 @@ public class GameScene : Scene
         if(!isLoaded) return;
         // Night Filter
         if (nightOpacity > 0) spriteBatch.Draw(pixel, new Rectangle(0, 0, graphicsDevice.Viewport.Width, graphicsDevice.Viewport.Height), nightColor * nightOpacity);
+        if (afternoonOpacity > 0) spriteBatch.Draw(pixel, new Rectangle(0, 0, graphicsDevice.Viewport.Width, graphicsDevice.Viewport.Height), afternoonColor * afternoonOpacity);
 
         // UI
         HUD?.Draw(spriteBatch);
@@ -991,6 +997,23 @@ public class GameScene : Scene
     private void UpdateNightTransition(GameTime gameTime)
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        if (night)
+        {
+            // Fade the afternoon tint out over the same interval used by the night tint.
+            float nightFadeDuration = MAX_NIGHT_OPACITY / NIGHT_TRANSITION_SPEED;
+            afternoonOpacity -= (MAX_AFTERNOON_OPACITY / nightFadeDuration) * deltaTime;
+            if (afternoonOpacity < 0) afternoonOpacity = 0;
+        }
+        else if (diurnalCycleTime <= AFTERNOON_START_TIME)
+        {
+            afternoonOpacity += (MAX_AFTERNOON_OPACITY / AFTERNOON_FADE_DURATION) * deltaTime;
+            if (afternoonOpacity > MAX_AFTERNOON_OPACITY) afternoonOpacity = MAX_AFTERNOON_OPACITY;
+        }
+        else
+        {
+            afternoonOpacity = 0f;
+        }
 
         if (night)
         {

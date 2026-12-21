@@ -15,14 +15,36 @@ public sealed class HowToPlayPanel
     private readonly Texture2D buttonSprite;
     private readonly SpriteFont font;
     private readonly SpriteFont BigFont;
-    private readonly Texture2D[] slides = { Assets.Sprites.Player, Assets.Sprites.craftingTable, Assets.Sprites.ship, Assets.Sprites.ironAxe };
-    private readonly string[] titles = { "Explore and survive", "Gather and craft", "Build your way home", "Sigma prueba" };
+    private readonly Texture2D[] slides = { Assets.Sprites.Player, Assets.Sprites.oxygenAdvice, Assets.Sprites.craftingTable, Assets.Sprites.woodenFloor ,Assets.Sprites.HostileCreature, Assets.Sprites.ship };
+    private readonly string[] titles = { "Welcome to EXILION", "Manage vital needs", "Resources & Crafting", "Building", "Creatures", "Your way home" };
     private readonly string[] descriptions =
     {
-        "Explore the world and keep an eye on your needs.",
-        "Gather resources and craft useful tools and supplies.",
-        "Build a ship and prepare to leave the planet.",
-        "Hola prueba sigma"
+        "Here, in EXILION, you're an exiled astronaut stranded on an alien world\n" +
+        "where you must survive and find a way to escape.\n" +
+        "To escape, you must gather resources and build a spaceship.",
+
+        "Oxygen: stay within an oxygenated area created by an O2 generator.\n" +
+        "The spaceship you arrived in was equipped with one of these.\n\n" +
+        "Hunger & Thirst: Keep your hunger and thirst levels up by consuming food and water.\n" +
+        "Food can be found in plants & animals. Water can be collected by using a bottle in the rivers\n\n" +
+        "Health: If your other survival stats reach 0, you'll start losing health.\n" +
+        "To recover, make sure your hunger and thirst levels stay above 0.",
+
+        "To survive, you need to manage your resources by crafting tools and structures.\n" +
+        "Not all resources can be crafted by hand. Some require a crafting table.\n" +
+        "And some resources need specific tools to be harvested.\n" +
+        "The spaceship must also be built using resources you've collected throughout your exploration.",
+
+        "To build structures and devices, you've to toggle 'Building Mode' by pressing the 'B' key.\n" +
+        "Then, select the structure you want to build and place it in a valid location.\n",
+
+        "You're not alone on this planet. There are many creatures to encounter, some peaceful and others hostile.\n" +
+        "At night, hostile creatures will appear, so you must be careful.\n" +
+        "The longer you remain stranded, the more creatures you'll encounter.",
+
+
+        "Finally, to escape the planet, you must successfully build and launch your spaceship.\n" +
+        "Use everything you've learned and all the skills you've developed to survive EXILION"
     };
     private readonly Button backButton;
     private readonly Button previousButton;
@@ -121,7 +143,7 @@ public sealed class HowToPlayPanel
 
         spriteBatch.DrawString(BigFont, titles[currentSlide], titlePosition, Color.White);
 
-        Vector2 descriptionPosition = new Vector2(imageArea.X + gameContext.ScaleX(25), imageArea.Bottom + gameContext.ScaleY(50));
+        Vector2 descriptionPosition = new Vector2(bounds.X + gameContext.ScaleX(40), imageArea.Bottom + gameContext.ScaleY(20));
         spriteBatch.DrawString(font, descriptions[currentSlide], descriptionPosition, Color.White);
 
         // Carousel indicator
