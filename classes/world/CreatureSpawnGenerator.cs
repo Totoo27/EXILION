@@ -61,9 +61,10 @@ public sealed class CreatureSpawnGenerator
 
     private CreatureType ChooseCreatureType(TileType biome, bool isNight, int dayCount)
     {
-        double hostileChance = Math.Min(MaxHostileChance, Math.Max(0, dayCount - 1) * HostileChanceIncreasePerDay);
-        if (isNight && random.NextDouble() < hostileChance)
-            return CreatureType.Hostile;
+        const int HostileDayInitial = 2;
+
+        double hostileChance = Math.Min(MaxHostileChance, Math.Max(0, dayCount - HostileDayInitial) * HostileChanceIncreasePerDay);
+        if (isNight && random.NextDouble() < hostileChance) return CreatureType.Hostile;
 
         double roll = random.NextDouble();
         bool isRock = biome == TileType.Rock;

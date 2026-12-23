@@ -934,7 +934,7 @@ public class GameScene : Scene
         HUD = new HUD(player, GameContext, graphicsDevice, input, DIURNAL_PRESET_TIME);
         HUD.setDayCount(dayCount);
 
-         HUD.inventoryUI.ItemDropped += DropItem;
+        HUD.inventoryUI.ItemDropped += DropItem;
 
         // update stats from beggining
         HUD.setTime(DIURNAL_PRESET_TIME - diurnalCycleTime);
@@ -946,6 +946,7 @@ public class GameScene : Scene
         if (isNewGame)
         {
             player.position = world.FindSpawnPosition();
+            player.Inventory.AddItem(ItemRegistry.BotellaVacia, 1);
         }
         else
         {

@@ -162,7 +162,10 @@ internal sealed class GameSession
             if (saveData.PlayerProfiles.TryGetValue(persistentPlayerId, out PlayerSaveData? savedPlayer))
                 player.Restore(savedPlayer);
             else
+            {
                 player.position = world.FindSpawnPosition();
+                player.Inventory.AddItem(ItemRegistry.BotellaVacia, 1);
+            }
 
             players.Add(
                 playerId,

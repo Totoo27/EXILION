@@ -29,7 +29,7 @@ public static class CreatureFactory
                 position,
                 new HostileCreatureIntelligence(),
                 new List<ItemStack> { new(ItemRegistry.Hierro, 1), new(ItemRegistry.advancedCrystal, 1) },
-                maxHealth: 70, speed: 240, type: type, contactDamage: 10,
+                maxHealth: 70, speed: 210, type: type, contactDamage: 10,
                 hitboxSize: hitboxSize, networkId: networkId),
 
             _ => throw new ArgumentException($"Unsupported creature type: {type}")
