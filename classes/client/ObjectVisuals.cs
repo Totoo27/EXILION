@@ -24,8 +24,8 @@ public static class ObjectVisuals
         [ObjectType.CraftingTable] = new(Rectangle.Empty, 1f, false, true),
         [ObjectType.SpaceShip] = new(Rectangle.Empty, 5.5f, true, true),
         [ObjectType.WoodenFloor] = new(Rectangle.Empty, 1f, false, true),
-        [ObjectType.WoodenWall] = new(Rectangle.Empty, 1f, true, true),
-        [ObjectType.StoneWall] = new(Rectangle.Empty, 1f, true, true)
+        [ObjectType.WoodenWall] = new(Rectangle.Empty, 1f, false, true),
+        [ObjectType.StoneWall] = new(Rectangle.Empty, 1f, false, true)
     };
 
     public static ObjectVisualDefinition Get(ObjectType type) => Definitions[type];

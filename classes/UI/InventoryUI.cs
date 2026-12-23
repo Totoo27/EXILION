@@ -232,10 +232,10 @@ public class InventoryUI
             }
         }
 
-        DrawItemTooltip(spriteBatch, layout);
+        DrawItemTooltip(spriteBatch);
     }
 
-    private void DrawItemTooltip(SpriteBatch spriteBatch, Layout layout)
+    private void DrawItemTooltip(SpriteBatch spriteBatch)
     {
         if (draggedSlotIndex != -1) return;
 
@@ -249,6 +249,7 @@ public class InventoryUI
         if (item == null) return;
 
         List<string> lines = new() { item.Name };
+
         if (item.Type != ItemType.RESOURCES)
         {
             switch (item)
@@ -273,12 +274,13 @@ public class InventoryUI
         int padding = gameContext.ScaleX(8);
         int lineHeight = (int)font.MeasureString("Ag").Y + gameContext.ScaleY(3);
         int textWidth = 0;
-        foreach (string line in lines)
-            textWidth = Math.Max(textWidth, (int)font.MeasureString(line).X);
+        foreach (string line in lines) textWidth = Math.Max(textWidth, (int)font.MeasureString(line).X);
+
         int width = textWidth + padding * 2;
         int height = lineHeight * lines.Count + padding * 2;
         int x = (int)mousePosition.X + gameContext.ScaleX(12);
         int y = (int)mousePosition.Y + gameContext.ScaleY(12);
+
         Rectangle viewport = gameContext.Game.GraphicsDevice.Viewport.Bounds;
         if (x + width > viewport.Right) x = (int)mousePosition.X - width - gameContext.ScaleX(12);
         if (y + height > viewport.Bottom) y = (int)mousePosition.Y - height - gameContext.ScaleY(12);
