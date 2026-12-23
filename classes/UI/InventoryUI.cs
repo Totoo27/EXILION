@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using EXILION.Entities.LivingThings;
 using System;
+using System.Collections.Generic;
 using EXILION.Items;
 using EXILION.Client;
 
@@ -26,6 +27,7 @@ public class InventoryUI
 
     private readonly Inventory inventory;
     private readonly Texture2D slotTexture;
+    private readonly Texture2D hoverInfoSlotTexture;
 
 
     private readonly Texture2D craftingMenuTexture;
@@ -55,7 +57,7 @@ public class InventoryUI
         this.craftingUI = craftingUI;
         lastUpdatedSlotIndex = SelectedSlotIndex;
         lastUpdatedItem = inventory.GetSlot(SelectedSlotIndex)?.Item;
-        
+        hoverInfoSlotTexture = Assets.Sprites.HoverInfoSlot;
     }
 
     public void Update(InputManager input)
@@ -229,6 +231,64 @@ public class InventoryUI
                 if (icon != null) spriteBatch.Draw(icon, dragRect, ItemVisuals.GetIconSource(draggedStack.Item.Id), Color.White);
             }
         }
+
+        DrawItemTooltip(spriteBatch, layout);
+    }
+
+    private void DrawItemTooltip(SpriteBatch spriteBatch, Layout layout)
+    {
+        if (draggedSlotIndex != -1) return;
+
+        int hoveredSlot = GetSlotIndexAt(mousePosition);
+        Item? item = hoveredSlot switch
+        {
+            -2 => inventory.EquippedArmor,
+            >= 0 => inventory.GetSlot(hoveredSlot)?.Item,
+            _ => null
+        };
+        if (item == null) return;
+
+        List<string> lines = new() { item.Name };
+        if (item.Type != ItemType.RESOURCES)
+        {
+            switch (item)
+            {
+                case Consumable consumable:
+                    lines.Add($"Restores {consumable.statType}: +{consumable.statRestore} ");
+                    break;
+                case Tool tool:
+                    lines.Add($"Damage: {tool.Damage:0.#}");
+                    lines.Add($"Attack speed: {tool.AttackSpeed:0.#}");
+                    break;
+                case Armor armor:
+                    lines.Add($"Armor: {armor.ArmorPoints:0.#}%");
+                    lines.Add($"Speed: x{armor.SpeedMultiplier:0.##}");
+                    break;
+                case Structure:
+                    lines.Add("Placeable structure");
+                    break;
+            }
+        }
+
+        int padding = gameContext.ScaleX(8);
+        int lineHeight = (int)font.MeasureString("Ag").Y + gameContext.ScaleY(3);
+        int textWidth = 0;
+        foreach (string line in lines)
+            textWidth = Math.Max(textWidth, (int)font.MeasureString(line).X);
+        int width = textWidth + padding * 2;
+        int height = lineHeight * lines.Count + padding * 2;
+        int x = (int)mousePosition.X + gameContext.ScaleX(12);
+        int y = (int)mousePosition.Y + gameContext.ScaleY(12);
+        Rectangle viewport = gameContext.Game.GraphicsDevice.Viewport.Bounds;
+        if (x + width > viewport.Right) x = (int)mousePosition.X - width - gameContext.ScaleX(12);
+        if (y + height > viewport.Bottom) y = (int)mousePosition.Y - height - gameContext.ScaleY(12);
+        x = Math.Clamp(x, viewport.Left, Math.Max(viewport.Left, viewport.Right - width));
+        y = Math.Clamp(y, viewport.Top, Math.Max(viewport.Top, viewport.Bottom - height));
+
+
+        spriteBatch.Draw(hoverInfoSlotTexture, new Rectangle(x, y, width, height), Color.White * 0.8f);
+        for (int i = 0; i < lines.Count; i++)
+            spriteBatch.DrawString(font, lines[i], new Vector2(x + padding, y + padding + i * lineHeight), i == 0 ? Color.Orange : Color.Gray);
     }
 
     

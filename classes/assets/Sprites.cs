@@ -87,6 +87,7 @@ public sealed class Sprites
 
     // Inventory
     public Texture2D Slot { get; private set; }
+    public Texture2D HoverInfoSlot { get; private set; }
 
     // Structures
 
@@ -154,6 +155,7 @@ public sealed class Sprites
         Player = content.Load<Texture2D>("Sprites/Entities/Player");
         playerHand = content.Load<Texture2D>("Sprites/Entities/playerHand");
         Slot   = content.Load<Texture2D>("Sprites/UI/HUD/slot");
+        HoverInfoSlot = content.Load<Texture2D>("Sprites/UI/HUD/hoverInfoSlot");
         craftingMenu = content.Load<Texture2D>("Sprites/UI/HUD/craftingMenu");
         MainLoader.addCompletedTask();
 
